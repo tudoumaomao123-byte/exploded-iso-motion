@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploded Iso — Retro Boombox</title>
+</head>
+<body>
+  <script src="../templates/iso-engine.js"></script>
+  <script>
+    const { mount, decals, lerp, easeOutCubic } = window.IsoMotion;
+
+    mount({
+      fig: 'FIG. 02',
+      title: 'Retro Boombox',
+      duration: 7.0,
+      fps: 60,
+      timeline: {
+        holdStart: 0.48,
+        shadowInStart: 0.54,
+        shadowInEnd: 1.00,
+        assembleStart: 0.66,
+        assembleSpan: 0.72, // 5 functional layers!
+        fallDur: 0.44,
+        bounceDur: 0.22,
+        bounceAmp: 0.042,
+        aliveInStart: 2.55,
+        aliveInEnd: 3.35,
+        aliveOutStart: 5.45,
+        aliveOutEnd: 5.95,
+        reExplodeStart: 6.12,
+        reExplodeSpan: 0.22,
+        reExplodeDur: 0.46,
+        shadowOutStart: 6.30,
+        shadowOutEnd: 6.72,
+      },
+      build(scene, st) {
+        const pal = scene.pal;
+        const LAYERS = 5;
+        const alive = st.alive;
+        const at = st.aliveTime;
+        const pulse = alive > 0.01 ? Math.pow(Math.sin(at * 9.5) * 0.5 + 0.5, 2) * alive : 0;
+
+        // Boombox body dimensions (wide rectangular front-facing box)
+        const bx = 1.12, by = 0.72, bw = 2.95, bd = 1.18, bh = 1.56;
+
+        // Reserve fully extended antenna tip inside assembled camera bounds so camera stays rock-steady
+        const antBaseX = bx + 0.36, antBaseY = by + 0.48, antBaseZ = bh;
+        scene.reserveBounds(antBaseX - 0.55, antBaseY + 0.12, antBaseZ + 2.05);
+
+        // 1. Clean untiled rectangular plinth slab (matches reference V4!)
+        scene.slab(5.2, 2.75, 0.20, { grid: false });
+
+        // 2. Hatched shadow (right + thin front strip)
+        scene.shadowDir = [0.46, 0.18];
+        scene.castBoxShadow(bx, by, 0, bw, bd, bh, { pad: 0.22 });
+        scene.castCylinderShadow(0.55, 1.55, 0, 0.19, 0.38);
+
+        // 3. Grounded internal PCB (hidden inside pink shell when assembled!)
+        const pcbX = bx + 0.18, pcbY = by + 0.18, pcbW = bw - 0.36, pcbD = bd - 0.36;
+        // Tiny dark PCB standoff feet
+        for (const [fx, fy] of [[pcbX+0.1, pcbY+0.1], [pcbX+pcbW-0.18, pcbY+0.1], [pcbX+0.1, pcbY+pcbD-0.18], [pcbX+pcbW-0.18, pcbY+pcbD-0.18]]) {
+          scene.box(fx, fy, 0, 0.08, 0.08, 0.06, 'dark', { interior: true });
+        }
+        scene.box(pcbX, pcbY, 0.06, pcbW, pcbD, 0.07, 'light', {
+          interior: true,
+          decals: {
+            top: (ctx, w, h, u) => {
+              // Subtle etched PCB circuit traces
+              ctx.strokeStyle = pal.mid.right;
+              ctx.lineWidth = u.detail * 0.75;
+              ctx.beginPath();
+              ctx.moveTo(0.25, h * 0.35); ctx.lineTo(0.95, h * 0.35); ctx.lineTo(1.15, h * 0.55);
+              ctx.moveTo(1.55, h * 0.55); ctx.lineTo(2.10, h * 0.55); ctx.lineTo(2.25, h * 0.38);
+              ctx.moveTo(0.45, h * 0.70); ctx.lineTo(1.75, h * 0.70);
+              ctx.stroke();
+            },
+          },
+        });
+        // Two pink-capped electrolytic capacitors
+        scene.cylinder(pcbX + 0.36, pcbY + 0.28, 0.13, 0.09, 0.22, 'z', 'charcoal', { capColor: 'accent1', interior: true });
+        scene.cylinder(pcbX + 0.56, pcbY + 0.52, 0.10, 0.08, 0.16, 'z', 'charcoal', { capColor: 'accent1', interior: true });
+        // Central black IC chips
+        scene.box(pcbX + 0.96, pcbY + 0.24, 0.13, 0.46, 0.36, 0.13, 'deep', { interior: true });
+        scene.box(pcbX + 1.62, pcbY + 0.44, 0.13, 0.28, 0.26, 0.11, 'deep', { interior: true });
+        // Orange transformer block on right of PCB
+        scene.box(pcbX + 1.98, pcbY + 0.18, 0.13, 0.42, 0.44, 0.24, 'accent2', { interior: true });
+
+        // Ambient floor props: steaming white coffee mug (left) + stacked cassette tapes (front-right)
+        const mx = 0.52, my = 1.55;
+        scene.cylinder(mx, my, 0, 0.19, 0.38, 'z', 'white', { capColor: 'deep', sideColor: pal.white.front });
+        // Crisp C-shaped mug handle protruding on the front-left side (-X/+Y)
+        scene.rod([
+          [mx - 0.17, my + 0.06, 0.29],
+          [mx - 0.29, my + 0.11, 0.26],
+          [mx - 0.29, my + 0.11, 0.13],
+          [mx - 0.17, my + 0.06, 0.10],
+        ], 2.0, 'ink', { bias: 0.4 });
+        scene.steam(mx, my, 0.44, 0.55, at, alive, { count: 2, spread: 0.10 });
+
+        // Stack of 3 colorful cassette tapes at front-right corner
+        const tx = 4.22, ty = 1.95;
+        scene.box(tx, ty, 0, 0.52, 0.34, 0.085, 'white');
+        scene.box(tx + 0.02, ty - 0.01, 0.085, 0.52, 0.34, 0.085, 'accent1');
+        scene.box(tx - 0.02, ty + 0.01, 0.17, 0.52, 0.34, 0.085, 'accent2', {
+          decals: {
+            top: (ctx, w, h, u) => {
+              decals.rect(ctx, w * 0.18, h * 0.24, w * 0.64, h * 0.50, pal.deep.top, pal.ink, u.detail * 0.7);
+            },
+          },
+        });
+
+        // 4. Layer 0 — Twin internal speaker drivers (drop straight down into enclosure, clearly visible below shell!)
+        scene.withLayer(st, 0, LAYERS, [0, 0.0, 0.92], () => {
+          for (const sx of [bx + 0.72, bx + bw - 0.72]) {
+            const sy = by + bd * 0.48;
+            const sz = 0.62;
+            // Small mounting cradle block
+            scene.box(sx - 0.20, sy - 0.08, 0.13, 0.40, 0.18, 0.16, 'dark', { interior: true });
+            // Rear orange magnet + dark woofer basket
+            scene.cylinder(sx, sy - 0.18, sz, 0.20, 0.16, 'y', 'accent2', { interior: true });
+            scene.cylinder(sx, sy - 0.04, sz, 0.40, 0.18, 'y', 'dark', {
+              interior: true,
+              capColor: pal.charcoal.right,
+              capDecal: (ctx, r, u) => {
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+                ctx.strokeStyle = pal.mid.front; ctx.lineWidth = u.detail; ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+                ctx.fillStyle = pal.accent2.front; ctx.fill();
+                ctx.strokeStyle = pal.ink; ctx.lineWidth = u.detail; ctx.stroke();
+              },
+            });
+          }
+        });
+
+        // 5. Layer 1 — Front faceplate (slides LATERALLY along +Y toward the viewer when exploded!)
+        scene.withLayer(st, 1, LAYERS, [0, 1.38, 0.0], () => {
+          const fpT = 0.06;
+          scene.box(bx + 0.12, by + bd, 0.10, bw - 0.24, fpT, bh - 0.20, 'white', {
+            decals: {
+              front: (ctx, w, h, u) => {
+                // Dark FM/AM tuning scale bar along upper third
+                const tx_ = w * 0.06, ty_ = h * 0.11, tw_ = w * 0.88, th_ = h * 0.20;
+                decals.rect(ctx, tx_, ty_, tw_, th_, pal.deep.front, pal.ink, u.detail);
+                // White frequency tick marks
+                ctx.strokeStyle = '#EAEAEA';
+                ctx.lineWidth = u.detail * 0.75;
+                ctx.beginPath();
+                const ticks = 18;
+                for (let i = 1; i < ticks; i++) {
+                  const gx = tx_ + (tw_ * i) / ticks;
+                  const long = i % 3 === 0;
+                  ctx.moveTo(gx, ty_ + th_ * (long ? 0.34 : 0.56));
+                  ctx.lineTo(gx, ty_ + th_ * 0.88);
+                }
+                ctx.stroke();
+                // Animated orange tuning needle
+                const needleFrac = 0.62 + (alive > 0.01 ? Math.sin(at * 2.4) * 0.16 * alive : 0);
+                const nx = tx_ + tw_ * needleFrac;
+                ctx.strokeStyle = pal.accent2.top;
+                ctx.lineWidth = u.ink * 1.15;
+                ctx.beginPath();
+                ctx.moveTo(nx, ty_ + th_ * 0.08);
+                ctx.lineTo(nx, ty_ + th_ * 0.92);
+                ctx.stroke();
+
+                // Left & right pulsing speaker grilles
+                const drawGrille = (cx, cy, r) => {
+                  const pr = r * (1 + pulse * 0.06);
+                  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                  ctx.fillStyle = pal.dark.front; ctx.fill();
+                  ctx.strokeStyle = pal.ink; ctx.lineWidth = u.detail * 1.1; ctx.stroke();
+
+                  ctx.beginPath(); ctx.arc(cx, cy, pr * 0.68, 0, Math.PI * 2);
+                  ctx.strokeStyle = pal.mid.front; ctx.lineWidth = u.detail * 0.8; ctx.stroke();
+
+                  ctx.beginPath(); ctx.arc(cx, cy, pr * 0.36, 0, Math.PI * 2);
+                  ctx.fillStyle = pal.charcoal.right; ctx.fill();
+                  ctx.strokeStyle = pal.mid.right; ctx.lineWidth = u.detail * 0.7; ctx.stroke();
+
+                  ctx.beginPath(); ctx.arc(cx, cy, pr * 0.16, 0, Math.PI * 2);
+                  ctx.fillStyle = pal.deep.top; ctx.fill();
+                };
+                drawGrille(w * 0.24, h * 0.63, Math.min(w, h) * 0.26);
+                drawGrille(w * 0.76, h * 0.63, Math.min(w, h) * 0.26);
+              },
+            },
+          });
+          // Two protruding tactile orange rotary knobs between speakers
+          for (const [kz, rotPhase] of [[0.78, 0], [0.42, 1.8]]) {
+            const ang = alive > 0.01 ? Math.sin(at * 3.0 + rotPhase) * 0.65 * alive : 0;
+            scene.cylinder(bx + bw * 0.50, by + bd + fpT, kz, 0.15, 0.09, 'y', 'accent2', {
+              sideColor: pal.deep.right,
+              capDecal: (ctx, r, u) => {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(ang - Math.PI / 2) * r * 0.72, Math.sin(ang - Math.PI / 2) * r * 0.72);
+                ctx.strokeStyle = pal.ink; ctx.lineWidth = u.detail; ctx.stroke();
+              },
+            });
+          }
+        });
+
+        // 6. Layer 2 — Main signature pink rectangular boombox shell (lifted cleanly above drivers!)
+        scene.withLayer(st, 2, LAYERS, [0, 0, 2.75], () => {
+          scene.box(bx, by, 0, bw, bd, bh, 'accent1');
+        });
+
+        // 7. Layer 3 — 4 top cassette/transport push buttons (float cleanly above front faceplate, clear of mug!)
+        scene.withLayer(st, 3, LAYERS, [0.10, 1.56, 0.72], () => {
+          const cols = ['accent2', 'mid', 'white', 'dark'];
+          for (let i = 0; i < 4; i++) {
+            const pressed = alive > 0.01 && (i === 0 ? true : Math.sin(at * 5.2 + i * 1.9) > 0.85) ? 0.045 * alive : 0;
+            scene.box(bx + 0.34 + i * 0.27, by + 0.66, bh - pressed, 0.21, 0.28, 0.11, cols[i]);
+          }
+        });
+
+        // 8. Layer 4 — Top carry handle + telescoping radio antenna with orange tip ball
+        scene.withLayer(st, 4, LAYERS, [0, 0, 3.65], () => {
+          // Carry handle (two flush charcoal uprights ending strictly at bh + 0.32 under pink top grip bar)
+          const hx = bx + 1.56, hy = by + 0.42, hw = 0.94;
+          scene.box(hx, hy, bh, 0.14, 0.14, 0.32, 'dark');
+          scene.box(hx + hw - 0.14, hy, bh, 0.14, 0.14, 0.32, 'dark');
+          scene.box(hx, hy, bh + 0.32, hw, 0.14, 0.13, 'accent1');
+
+          // Antenna swivel collar + extending rod + orange tip sphere
+          const ext = lerp(0.55, 1.88, easeOutCubic(alive));
+          const tipX = antBaseX - 0.26 * ext;
+          const tipY = antBaseY + 0.06 * ext;
+          const tipZ = antBaseZ + 0.14 + 0.96 * ext;
+          scene.cylinder(antBaseX, antBaseY, antBaseZ, 0.10, 0.14, 'z', 'dark');
+          scene.rod([[antBaseX, antBaseY, antBaseZ + 0.14], [tipX, tipY, tipZ]], 2.1, 'ink');
+          scene.sphere(tipX, tipY, tipZ + 0.02, 0.072, 'accent2');
+        });
+
+        // 9. Alive-state concentric curved soundwaves radiating cleanly outside left & right cabinet edges
+        scene.soundWaves(bx + 0.28, by + bd + 0.08, 0.72, 0.48, 0.96, at, alive, { count: 2, sides: [-1], speed: 0.95, arcSpan: 1.75, opacity: 0.75 });
+        scene.soundWaves(bx + bw - 0.28, by + bd + 0.08, 0.72, 0.48, 0.96, at + 0.25, alive, { count: 2, sides: [1], speed: 0.95, arcSpan: 1.75, opacity: 0.75 });
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploded Iso — Starter</title>
+</head>
+<body>
+  <script src="../templates/iso-engine.js"></script>
+  <script>
+    const { mount, decals, lerp } = window.IsoMotion;
+
+    mount({
+      fig: 'FIG. 01',
+      title: 'Starter Object',
+      duration: 7.0,
+      fps: 60,
+      // palette: 'sage-vermilion', // sage-vermilion | cobalt-butter | sky-terracotta | oat-lavender | blueprint-ink
+      // shadowStyle: 'dots',       // dots | crosshatch | solid
+      // slabStyle: 'crosshair',    // crosshair | grid | plain
+      // frame: true, showGuides: true,
+      // Optional timeline overrides:
+      // timeline: { assembleStart: 0.72, assembleSpan: 0.68, aliveInStart: 2.50, aliveOutEnd: 5.98 },
+      build(scene, st) {
+        const { pal, t } = { pal: scene.pal, t: st.t };
+        const LAYERS = 3;
+
+        // 1. Isometric plinth slab (top surface is z = 0)
+        scene.slab(4.0, 4.0, 0.22, { grid: { nx: 4, ny: 4 } });
+
+        // 2. Cast hatched shadow on z = 0 (fades in automatically via st.shadowAlpha)
+        scene.shadowDir = [0.46, 0.16];
+        scene.castBoxShadow(1.2, 1.0, 0, 1.6, 1.4, 2.6, { pad: 0.22 });
+
+        // 3. Grounded base + ambient floor props (always on z = 0)
+        scene.box(1.2, 1.0, 0, 1.6, 1.4, 0.9, 'charcoal');
+
+        // 4. Staggered exploded sub-assemblies (bottom-to-top index 0..LAYERS-1)
+        scene.withLayer(st, 0, LAYERS, [0, 0, 1.4], () => {
+          scene.box(1.4, 1.2, 0.9, 1.2, 1.0, 0.5, 'accent1', { interior: true });
+        });
+
+        scene.withLayer(st, 1, LAYERS, [0, 0, 2.4], () => {
+          scene.box(1.2, 1.0, 0.9, 1.6, 1.4, 1.1, 'white', {
+            decals: {
+              front: (ctx, w, h) => {
+                decals.text(ctx, 'DEMO', w * 0.5, h * 0.5, 0.28, pal.ink);
+              },
+            },
+          });
+        });
+
+        scene.withLayer(st, 2, LAYERS, [0, 0, 3.6], () => {
+          scene.box(1.15, 0.95, 2.0, 1.7, 1.5, 0.55, 'accent2');
+        });
+
+        // 5. Alive-state secondary action (st.alive smoothly runs 0 -> 1 -> 0)
+        scene.steam(2.0, 1.7, 2.6, 0.8, st.aliveTime, st.alive);
+      },
+    });
+  </script>
+</body>
+</html>

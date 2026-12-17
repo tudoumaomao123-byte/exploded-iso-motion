@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+stills/
+stills_*/
+qa/
+dist/
+*.mp4
+*-standalone.html

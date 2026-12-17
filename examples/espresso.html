@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploded Iso — Espresso Machine</title>
+</head>
+<body>
+  <script src="../templates/iso-engine.js"></script>
+  <script>
+    const { mount, decals, lerp, clamp, easeOutCubic, mixHex } = window.IsoMotion;
+
+    mount({
+      fig: 'FIG. 03',
+      title: 'Espresso Machine',
+      duration: 7.0,
+      fps: 60,
+      timeline: {
+        holdStart: 0.50,
+        shadowInStart: 0.56,
+        shadowInEnd: 1.00,
+        assembleStart: 0.68,
+        assembleSpan: 0.70, // 5 functional layers
+        fallDur: 0.44,
+        bounceDur: 0.22,
+        bounceAmp: 0.044,
+        aliveInStart: 2.50,
+        aliveInEnd: 3.25,
+        aliveOutStart: 5.45,
+        aliveOutEnd: 5.95,
+        reExplodeStart: 6.12,
+        reExplodeSpan: 0.22,
+        reExplodeDur: 0.46,
+        shadowOutStart: 6.32,
+        shadowOutEnd: 6.72,
+      },
+      build(scene, st) {
+        const pal = scene.pal;
+        const LAYERS = 5;
+        const alive = st.alive;
+        const at = st.aliveTime;
+        // Brewing stream pours once machine reaches pressure
+        const pourAmt = clamp((st.t - 2.95) / 0.25) * clamp((5.45 - st.t) / 0.25);
+
+        const bx = 1.08, by = 0.85, bw = 2.05, bd = 1.55;
+        const baseH = 0.34;
+        const bodyH = 1.78;
+
+        // 1. 4x4 tiled isometric countertop plinth slab
+        scene.slab(4.5, 4.3, 0.22, { grid: { nx: 4, ny: 4 } });
+
+        // 2. Crisp 30° hatched cast shadow
+        scene.shadowDir = [0.44, 0.16];
+        scene.castBoxShadow(bx, by, 0, bw, bd + 0.55, baseH + bodyH + 0.38, { pad: 0.18 });
+        scene.castCylinderShadow(3.68, 2.55, 0, 0.24, 0.48); // bean jar
+        scene.castCylinderShadow(0.68, 2.82, 0, 0.20, 0.36); // tamper
+
+        // 3. Grounded stainless drip-tray base (always on z = 0)
+        scene.box(bx, by, 0, bw, bd + 0.55, baseH, 'charcoal', {
+          decals: {
+            top: (ctx, w, h, u) => {
+              // Slotted drip tray grate on the front overhang
+              const gx = w * 0.10, gy = h * 0.72, gw = w * 0.80, gh = h * 0.21;
+              decals.rect(ctx, gx, gy, gw, gh, pal.light.top, pal.ink, u.detail);
+              ctx.strokeStyle = pal.dark.top;
+              ctx.lineWidth = u.detail * 0.85;
+              ctx.beginPath();
+              for (let i = 1; i <= 7; i++) {
+                const lx = gx + (gw * i) / 8;
+                ctx.moveTo(lx, gy + 0.05); ctx.lineTo(lx, gy + gh - 0.05);
+              }
+              ctx.stroke();
+            },
+            front: (ctx, w, h, u) => {
+              // Little metal tray lip badge
+              decals.rect(ctx, w * 0.38, h * 0.36, w * 0.24, h * 0.28, pal.light.front, pal.ink, u.detail * 0.8);
+            },
+          },
+        });
+
+        // White espresso ceramic cup + saucer resting on drip tray
+        const cupX = bx + bw * 0.50, cupY = by + bd + 0.29, cupZ = baseH;
+        scene.cylinder(cupX, cupY, cupZ, 0.26, 0.04, 'z', 'white');
+        const fillAmt = clamp((st.t - 3.00) / 0.40) * clamp((6.02 - st.t) / 0.40);
+        scene.cylinder(cupX, cupY, cupZ + 0.04, 0.18, 0.28, 'z', 'white', {
+          sideColor: pal.white.front,
+          capColor: mixHex(pal.light.top, '#3B2314', fillAmt),
+        });
+        scene.rod([
+          [cupX + 0.15, cupY - 0.06, cupZ + 0.25],
+          [cupX + 0.27, cupY - 0.10, cupZ + 0.22],
+          [cupX + 0.27, cupY - 0.10, cupZ + 0.12],
+          [cupX + 0.15, cupY - 0.06, cupZ + 0.09],
+        ], 1.9, 'ink', { bias: 0.4 });
+
+        // Ambient props on slab: coffee tamper (front-left) + orange coffee bean canister (front-right)
+        scene.cylinder(0.68, 2.82, 0, 0.19, 0.07, 'z', 'light');
+        scene.cylinder(0.68, 2.82, 0.07, 0.055, 0.16, 'z', 'dark');
+        scene.cylinder(0.68, 2.82, 0.23, 0.11, 0.14, 'z', 'accent2');
+
+        scene.cylinder(3.68, 2.55, 0, 0.23, 0.40, 'z', 'white', { sideColor: pal.white.front, capColor: pal.dark.top });
+        scene.cylinder(3.68, 2.55, 0.40, 0.24, 0.09, 'z', 'accent2');
+
+        // 4. Layer 0 — Hidden internal copper/orange boiler + pump + pipe coil (clearly revealed when exploded!)
+        scene.withLayer(st, 0, LAYERS, [0, 0, 0.92], () => {
+          // Brass/orange cylindrical pressure boiler
+          scene.cylinder(bx + 0.72, by + 0.76, baseH + 0.12, 0.38, 1.08, 'z', 'accent2', { interior: true });
+          // Compact grey water pump & reservoir block
+          scene.box(bx + 1.28, by + 0.38, baseH + 0.10, 0.48, 0.78, 0.92, 'mid', { interior: true });
+          // Connecting copper pipe
+          scene.rod([
+            [bx + 0.72, by + 0.76, baseH + 1.20],
+            [bx + 0.72, by + 0.76, baseH + 1.38],
+            [bx + 1.52, by + 0.76, baseH + 1.38],
+            [bx + 1.52, by + 0.76, baseH + 1.02],
+          ], 3.0, 'accent2', { interior: true });
+        });
+
+        // 5. Layer 1 — Main pastel-pink retro housing + recessed splashback + side louver vents
+        scene.withLayer(st, 1, LAYERS, [0, 0, 3.30], () => {
+          scene.box(bx, by, baseH, bw, bd, bodyH, 'accent1', {
+            decals: {
+              front: (ctx, w, h, u) => {
+                // Dark brushed upper fascia bar (for gauge + badge + toggle lamps)
+                decals.rect(ctx, w * 0.06, h * 0.05, w * 0.88, h * 0.30, pal.charcoal.front, pal.ink, u.detail * 1.1);
+                // CAFE wordmark plaque cleanly on far left of fascia
+                decals.rect(ctx, w * 0.095, h * 0.13, w * 0.28, h * 0.135, pal.white.front, pal.ink, u.detail * 0.8);
+                decals.text(ctx, 'CAFE', w * 0.235, h * 0.20, 0.11, pal.ink, { weight: 800 });
+
+                // Two pilot indicator lights cleanly on right of fascia
+                const drawLed = (lx, ly, col, on) => {
+                  ctx.beginPath(); ctx.arc(lx, ly, 0.055, 0, Math.PI * 2);
+                  ctx.fillStyle = on ? col : pal.dark.top; ctx.fill();
+                  ctx.strokeStyle = pal.ink; ctx.lineWidth = u.detail * 0.8; ctx.stroke();
+                };
+                drawLed(w * 0.74, h * 0.20, pal.accent2.top, alive > 0.1);
+                drawLed(w * 0.86, h * 0.20, '#FFFFFF', pourAmt > 0.15 && Math.sin(at * 8) > -0.3);
+
+                // Recessed brushed splashback behind cup
+                decals.rect(ctx, w * 0.18, h * 0.44, w * 0.64, h * 0.52, pal.light.top, pal.ink, u.detail);
+                // Subtle vertical reflection streak
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = u.detail * 1.2;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.26, h * 0.52); ctx.lineTo(w * 0.26, h * 0.88);
+                ctx.stroke();
+              },
+              right: (ctx, w, h, u) => {
+                // Crisp horizontal cooling vents on shaded right side
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = u.detail * 0.9;
+                for (let i = 0; i < 4; i++) {
+                  const vy = h * (0.58 + i * 0.075);
+                  ctx.beginPath();
+                  ctx.moveTo(w * 0.22, vy);
+                  ctx.lineTo(w * 0.78, vy);
+                  ctx.stroke();
+                }
+              },
+            },
+          });
+        });
+
+        // 6. Layer 2 — Protruding pressure gauge + overhanging group head + steam wand (slides forward & up cleanly!)
+        const headZ = baseH + bodyH - 0.82;
+        scene.withLayer(st, 2, LAYERS, [0, 1.35, 1.85], () => {
+          // Overhanging stainless group head hood (flush above shower cylinder, cleanly below gauge!)
+          scene.box(bx + 0.64, by + bd, headZ + 0.14, 0.76, 0.50, 0.22, 'light');
+          scene.cylinder(bx + bw * 0.50, by + bd + 0.28, headZ - 0.02, 0.20, 0.16, 'z', 'mid');
+
+          // Round analog bar pressure gauge mounted right in the open center of the upper fascia
+          const barAngle = lerp(-Math.PI * 0.78, Math.PI * 0.18, easeOutCubic(alive)) + (pourAmt > 0.1 ? Math.sin(at * 18) * 0.06 : 0);
+          scene.cylinder(bx + bw * 0.53, by + bd, baseH + bodyH - 0.34, 0.19, 0.08, 'y', 'white', {
+            sideColor: pal.deep.right,
+            capDecal: (ctx, r, u) => {
+              // Ticks
+              ctx.strokeStyle = pal.mid.right; ctx.lineWidth = u.detail * 0.7;
+              for (let i = 0; i <= 6; i++) {
+                const a = lerp(-Math.PI * 0.8, Math.PI * 0.2, i / 6);
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62);
+                ctx.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85);
+                ctx.stroke();
+              }
+              // Orange brewing needle
+              ctx.strokeStyle = pal.accent2.top; ctx.lineWidth = u.detail * 1.1;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(barAngle) * r * 0.72, Math.sin(barAngle) * r * 0.72);
+              ctx.stroke();
+              ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2);
+              ctx.fillStyle = pal.ink; ctx.fill();
+            },
+          });
+
+          // Side steam wand + orange knob
+          const wx = bx + bw - 0.18;
+          scene.cylinder(wx, by + bd, baseH + bodyH - 0.82, 0.09, 0.08, 'y', 'accent2');
+          scene.rod([
+            [wx, by + bd + 0.06, baseH + bodyH - 0.82],
+            [wx + 0.18, by + bd + 0.28, baseH + 0.80],
+            [wx + 0.18, by + bd + 0.34, baseH + 0.42],
+          ], 2.5, 'ink');
+        });
+
+        // 7. Layer 3 — Portafilter basket + ergonomic orange handle (floats cleanly clear of tamper!)
+        scene.withLayer(st, 3, LAYERS, [0, 2.05, 1.05], () => {
+          const px = bx + bw * 0.50, py = by + bd + 0.28, pz = headZ - 0.16;
+          scene.cylinder(px, py, pz, 0.22, 0.14, 'z', 'dark');
+          // Twin spout tip underneath
+          scene.box(px - 0.06, py - 0.03, pz - 0.08, 0.12, 0.06, 0.08, 'light');
+          // Handle protruding straight forward (+Y)
+          scene.cylinder(px, py + 0.20, pz + 0.07, 0.052, 0.14, 'y', 'mid');
+          scene.cylinder(px, py + 0.34, pz + 0.07, 0.076, 0.46, 'y', 'accent2');
+        });
+
+        // 8. Layer 4 — Chrome cup-warmer rail lid + 2 stacked white/orange ceramic cups on top
+        scene.withLayer(st, 4, LAYERS, [0, 0, 4.48], () => {
+          const topZ = baseH + bodyH;
+          scene.box(bx - 0.04, by - 0.04, topZ, bw + 0.08, bd + 0.08, 0.10, 'white');
+          // Minimalist corner rail posts + top wire guard
+          const rx0 = bx + 0.10, rx1 = bx + bw - 0.10, ry0 = by + 0.10, ry1 = by + bd - 0.10;
+          const rh = 0.24;
+          for (const [cx, cy] of [[rx0, ry0], [rx1, ry0], [rx1, ry1], [rx0, ry1]]) {
+            scene.rod([[cx, cy, topZ + 0.10], [cx, cy, topZ + 0.10 + rh]], 2.0, 'ink');
+          }
+          scene.rod([
+            [rx0, ry1, topZ + 0.10 + rh],
+            [rx0, ry0, topZ + 0.10 + rh],
+            [rx1, ry0, topZ + 0.10 + rh],
+            [rx1, ry1, topZ + 0.10 + rh],
+          ], 2.0, 'ink');
+
+          // Two upside-down ceramic espresso cups warming on top
+          scene.cylinder(bx + 0.62, by + 0.62, topZ + 0.10, 0.20, 0.24, 'z', 'white', { sideColor: pal.white.front });
+          scene.cylinder(bx + 1.18, by + 0.56, topZ + 0.10, 0.20, 0.24, 'z', 'accent2');
+          scene.cylinder(bx + 1.18, by + 0.56, topZ + 0.34, 0.17, 0.20, 'z', 'white', { sideColor: pal.white.front });
+        });
+
+        // 9. Alive-state: golden-brown espresso pour stream + rising cup & wand steam!
+        if (pourAmt > 0.02) {
+          const streamTop = headZ - 0.23;
+          const streamBot = cupZ + 0.30;
+          const curBot = lerp(streamTop, streamBot, pourAmt);
+          scene.rod([[cupX - 0.02, cupY, streamTop], [cupX - 0.02, cupY, curBot]], 2.6, '#4A2810');
+          scene.rod([[cupX + 0.02, cupY, streamTop], [cupX + 0.02, cupY, curBot]], 2.0, '#7A431D');
+        }
+        scene.steam(cupX, cupY, cupZ + 0.36, 0.58, at, pourAmt, { count: 2, spread: 0.10 });
+        scene.steam(bx + bw, by + bd + 0.34, baseH + 0.42, 0.52, at + 0.4, alive * 0.85, { count: 2, spread: 0.08 });
+      },
+    });
+  </script>
+</body>
+</html>

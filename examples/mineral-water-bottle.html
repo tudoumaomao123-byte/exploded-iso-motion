@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploded Iso — Mineral Water Bottle</title>
+</head>
+<body>
+  <script src="../templates/iso-engine.js"></script>
+  <script>
+    const { mount, iso, decals, lerp, clamp, easeOutCubic, easeInOutCubic, easeOutBack, mixHex } = window.IsoMotion;
+
+    // Helper: draw crisp per-glyph text curved along a cylinder's front arc
+    function drawCurvedText(ctx, projWrap, str, sCenter, vCenter, sSpan, fontSize, color, opts = {}) {
+      const n = str.length;
+      if (n === 0) return;
+      const S = 100;
+      const ds = 0.008;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = `${opts.weight ?? 800} ${fontSize * S}px ${opts.family || '"Helvetica Neue", Arial, sans-serif'}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) {
+        const frac = n === 1 ? 0 : (i / (n - 1)) - 0.5;
+        const s = sCenter + frac * sSpan;
+        const p = projWrap(s, vCenter);
+        const pL = projWrap(s - ds, vCenter);
+        const pR = projWrap(s + ds, vCenter);
+        const dx = pR[0] - pL[0];
+        const dy = pR[1] - pL[1];
+        const len = Math.hypot(dx, dy) || 1;
+        // Foreshortening scale along the cylinder curve (cos of angle from viewer)
+        const angle = (s - 0.5) * Math.PI;
+        const foreshorten = Math.max(0.28, Math.cos(angle));
+        const slope = dy / (dx || 1e-4);
+        ctx.save();
+        ctx.translate(p[0], p[1]);
+        // Vertical stays upright while horizontal shears along the curved arc tangent
+        ctx.transform(foreshorten / S, (foreshorten * slope) / S, 0, 1 / S, 0, 0);
+        ctx.fillText(str[i], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Helper: draw a crisp 4-point editorial sparkle star at a 3D point
+    function drawSparkle(ctx, x, y, z, r, alpha, color, lw) {
+      if (alpha <= 0.02 || r <= 0.002) return;
+      const [px, py] = iso(x, y, z);
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px - r, py); ctx.lineTo(px + r, py);
+      ctx.moveTo(px, py - r); ctx.lineTo(px, py + r);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    mount({
+      fig: 'FIG. 04',
+      title: 'Mineral Water Bottle',
+      duration: 7.0,
+      fps: 60,
+      timeline: {
+        holdStart: 0.48,
+        shadowInStart: 0.54,
+        shadowInEnd: 1.00,
+        assembleStart: 0.62,
+        assembleSpan: 0.80, // 6 layers: crisp sequential drop + lateral label snap
+        fallDur: 0.43,
+        bounceDur: 0.21,
+        bounceAmp: 0.042,
+        aliveInStart: 2.50,
+        aliveInEnd: 3.25,
+        aliveOutStart: 5.45,
+        aliveOutEnd: 5.95,
+        reExplodeStart: 6.12,
+        reExplodeSpan: 0.24,
+        reExplodeDur: 0.44,
+        shadowOutStart: 6.32,
+        shadowOutEnd: 6.72,
+      },
+      build(scene, st) {
+        const pal = scene.pal;
+        const LAYERS = 6;
+        // 0: inner water column
+        // 1: ribbed translucent PET bottle body
+        // 2: wrap-around pastel-pink PURE label sleeve (slides laterally +Y!)
+        // 3: tapered curved shoulder + threaded neck
+        // 4: tamper-evident collar ring
+        // 5: tangerine-orange ribbed screw cap
+
+        const alive = st.alive;
+        const at = st.aliveTime;
+        const capLift = alive * 0.52;
+        const capTwist = alive * Math.PI * 1.4;
+
+        // Sleek iconic mineral water bottle center & dimensions (world units)
+        const cx = 1.98, cy = 1.62;
+        const R = 0.56;
+        const baseH = 0.26;
+        const bodyH = 1.96;
+        const bodyTop = baseH + bodyH; // 2.22
+        const sh1H = 0.20;
+        const sh2H = 0.42;
+        const shTop = bodyTop + sh1H + sh2H; // 2.84
+        const neckR = 0.22;
+        const neckH = 0.38;
+        const neckTop = shTop + neckH; // 3.22
+
+        // Palette-derived crisp crystal-water & frosted-PET shades (zero off-palette hue drift!)
+        const waterSide = mixHex(pal.light.top, pal.white.top, 0.14);
+        const waterShade = mixHex(pal.light.front, pal.mid.top, 0.30);
+        const waterTop = mixHex(pal.white.top, pal.accent1.top, 0.10);
+        const petFill = pal.white.top;
+        const petRim = pal.light.top;
+
+        // Reserve unscrewed lifted cap height inside assembledBounds so camera never shifts during alive!
+        scene.reserveBounds(cx, cy, neckTop + 0.78);
+
+        // 1. 4x4 tiled isometric plinth slab (square gallery plinth matching V1 arcade)
+        scene.slab(4.3, 4.3, 0.22, { grid: { nx: 4, ny: 4 } });
+
+        // 2. Crisp -30° world-space hatched cast shadow
+        scene.shadowDir = [0.46, 0.14];
+        scene.castCylinderShadow(cx, cy, 0, R, bodyTop + 0.45);
+        scene.castCylinderShadow(cx, cy, bodyTop, 0.30, 0.95);
+        // Tumbler + coaster shadow
+        const gx = 1.14, gy = 2.84;
+        scene.castCylinderShadow(gx, gy, 0, 0.33, 0.54);
+
+        // 3. Ambient grounded floor props
+        // Small tapered drinking glass on an orange round coaster (front-left)
+        scene.cylinder(gx, gy, 0, 0.33, 0.055, 'z', 'accent2');
+        // Inner water inside tumbler (gently rises slightly when alive!)
+        const glassWaterH = lerp(0.24, 0.31, alive);
+        scene.frustum(gx, gy, 0.075, 0.18, lerp(0.18, 0.225, glassWaterH / 0.44), glassWaterH, 'light', {
+          sideColor: waterSide,
+          capColor: waterTop,
+          strokeColor: pal.mid.right,
+          lwMul: 0.7,
+          interior: true,
+        });
+        // Tiny frosted ice cube floating inside tumbler
+        const iceBob = alive > 0.01 ? Math.sin(at * 4.2) * 0.015 * alive : 0;
+        scene.box(gx - 0.075, gy - 0.075, 0.075 + glassWaterH - 0.07 + iceBob, 0.14, 0.14, 0.11, 'white', {
+          lwMul: 0.75,
+          interior: true,
+          bias: 0.05,
+        });
+        // Translucent outer tumbler glass shell
+        scene.frustum(gx, gy, 0.055, 0.21, 0.27, 0.46, 'white', {
+          sideColor: petFill,
+          capColor: petRim,
+          fillAlpha: 0.38,
+          capAlpha: 0.25,
+          innerR: 0.23,
+          highlight: { s0: 0.14, s1: 0.25, alpha: 0.78 },
+          bias: 0.15,
+        });
+
+        // 4 tiny crisp flat water droplets scattered cleanly on the tiled slab (clear of tumbler!)
+        const drops = [
+          [0.50, 2.98, 0.095, waterTop],
+          [2.76, 2.86, 0.105, waterTop],
+          [2.56, 3.16, 0.078, pal.accent1.top],
+          [2.98, 3.12, 0.088, waterTop],
+        ];
+        for (const [dx, dy, dr, col] of drops) {
+          scene.cylinder(dx, dy, 0, dr, 0.042, 'z', col, {
+            capColor: col,
+            sideColor: mixHex(col === waterTop ? pal.light.front : pal.accent1.right, pal.ink, 0.05),
+            capDecal: (ctx, r) => {
+              // Tiny crisp specular dot
+              ctx.beginPath();
+              ctx.arc(-r * 0.32, -r * 0.22, r * 0.20, 0, Math.PI * 2);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fill();
+            },
+          });
+        }
+
+        // 4. Grounded sculpted bottle base cup (always on z = 0)
+        scene.frustum(cx, cy, 0, 0.45, R, baseH, 'white', {
+          sideColor: pal.light.top,
+          capColor: pal.white.front,
+          highlight: { s0: 0.14, s1: 0.26, alpha: 0.72 },
+          ribs: [0.22],
+          ribColor: pal.mid.right,
+        });
+        // Subtle 5-lobe petaloid notch arcs along the visible base bottom
+        scene.custom([cx - R, cy - R, 0, cx + R, cy + R, baseH], (ctx, u) => {
+          ctx.strokeStyle = pal.mid.right;
+          ctx.lineWidth = u.detail * 0.85;
+          for (const aDeg of [-10, 22, 54, 86, 118]) {
+            const a = (aDeg * Math.PI) / 180;
+            const p0 = iso(cx + Math.cos(a) * 0.46, cy + Math.sin(a) * 0.46, 0.03);
+            const p1 = iso(cx + Math.cos(a) * 0.53, cy + Math.sin(a) * 0.53, 0.19);
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+          }
+        }, { layer: 1, includeInBounds: false });
+
+        // 5. Layer 0 — Inner sparkling mineral water column (revealed when exploded!)
+        scene.withLayer(st, 0, LAYERS, [0, 0, 0.65], () => {
+          const waterH = 1.82;
+          scene.cylinder(cx, cy, baseH, 0.47, waterH, 'z', 'light', {
+            interior: true,
+            sideColor: waterSide,
+            capColor: waterTop,
+            strokeColor: pal.charcoal.front,
+            lwMul: 0.88,
+            capDecal: (ctx, r, u) => {
+              // Subtle animated concentric surface meniscus ripple
+              const rp = alive > 0.01 ? (at * 0.85) % 1 : 0.35;
+              ctx.strokeStyle = pal.mid.right;
+              ctx.lineWidth = u.detail * 0.8;
+              ctx.globalAlpha = alive > 0.01 ? Math.sin(rp * Math.PI) * 0.65 : 0.25;
+              ctx.beginPath();
+              ctx.arc(0, 0, r * lerp(0.25, 0.78, rp), 0, Math.PI * 2);
+              ctx.stroke();
+              // Secondary static crisp rim highlight
+              ctx.globalAlpha = 0.8;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = u.detail * 1.1;
+              ctx.beginPath();
+              ctx.arc(0, 0, r * 0.84, Math.PI * 0.85, Math.PI * 1.55);
+              ctx.stroke();
+            },
+            wrapDecal: (ctx, projWrap, u) => {
+              // Crisp flat 2-tone right-side shading inside water column
+              ctx.fillStyle = waterShade;
+              ctx.beginPath();
+              for (let k = 0; k <= 12; k++) {
+                const q = projWrap(lerp(0.56, 1.0, k / 12), 0);
+                if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              }
+              for (let k = 12; k >= 0; k--) {
+                const q = projWrap(lerp(0.56, 1.0, k / 12), 1);
+                ctx.lineTo(q[0], q[1]);
+              }
+              ctx.closePath();
+              ctx.fill();
+
+              // Crisp vertical white refraction bar on left
+              ctx.fillStyle = 'rgba(255,255,255,0.68)';
+              ctx.beginPath();
+              for (let k = 0; k <= 8; k++) {
+                const q = projWrap(lerp(0.14, 0.26, k / 8), 0.03);
+                if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              }
+              for (let k = 8; k >= 0; k--) {
+                const q = projWrap(lerp(0.14, 0.26, k / 8), 0.97);
+                ctx.lineTo(q[0], q[1]);
+              }
+              ctx.closePath();
+              ctx.fill();
+
+              // Rising sparkling bubbles (deterministic cyclic paths; speed & count livelier when alive!)
+              const bubbles = [
+                { s: 0.22, v0: 0.82, r: 0.036, spd: 0.34, ph: 0.05 },
+                { s: 0.38, v0: 0.56, r: 0.028, spd: 0.42, ph: 0.31 },
+                { s: 0.48, v0: 0.78, r: 0.044, spd: 0.28, ph: 0.58 },
+                { s: 0.62, v0: 0.40, r: 0.030, spd: 0.38, ph: 0.19 },
+                { s: 0.74, v0: 0.70, r: 0.038, spd: 0.31, ph: 0.77 },
+                { s: 0.30, v0: 0.22, r: 0.026, spd: 0.46, ph: 0.44 },
+                { s: 0.56, v0: 0.16, r: 0.034, spd: 0.36, ph: 0.66 },
+                { s: 0.82, v0: 0.28, r: 0.025, spd: 0.40, ph: 0.88 },
+              ];
+              for (const b of bubbles) {
+                const travel = alive > 0.01 ? (b.ph + at * b.spd) % 1 : b.v0;
+                const v = alive > 0.01 ? lerp(0.95, 0.04, travel) : b.v0;
+                const sway = alive > 0.01 ? Math.sin(at * 4.5 + b.ph * 12) * 0.022 : 0;
+                const env = alive > 0.01 ? Math.sin(travel * Math.PI) : 0.85;
+                const [bx_, by_] = projWrap(clamp(b.s + sway, 0.08, 0.92), v);
+                ctx.save();
+                ctx.globalAlpha = lerp(0.75, 1.0, alive) * clamp(env * 1.4, 0.2, 1);
+                ctx.beginPath();
+                ctx.arc(bx_, by_, b.r * (1.05 + alive * 0.28), 0, Math.PI * 2);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+                ctx.strokeStyle = pal.charcoal.top;
+                ctx.lineWidth = u.detail * 0.82;
+                ctx.stroke();
+                ctx.restore();
+              }
+            },
+          });
+        });
+
+        // 6. Layer 1 — Translucent ribbed PET bottle cylinder body (crisp air gap above water column!)
+        scene.withLayer(st, 1, LAYERS, [0, 0, 3.36], (fBody) => {
+          scene.cylinder(cx, cy, baseH, R, bodyH, 'z', 'white', {
+            sideColor: petFill,
+            capColor: petRim,
+            fillAlpha: 0.34,
+            capAlpha: fBody > 0.02 ? 0.22 : 0.0,
+            hideCap: fBody <= 0.02,
+            innerR: fBody > 0.02 ? R - 0.05 : 0,
+            ribs: [0.09, 0.17, 0.83, 0.91], // crisp upper & lower structural grip ribs!
+            ribColor: pal.mid.right,
+            ribLwMul: 0.92,
+            highlight: { s0: 0.11, s1: 0.21, v0: 0.02, v1: 0.98, alpha: 0.72 },
+            bias: 0.10,
+          });
+        });
+
+        // 7. Layer 2 — Wrap-around pastel-pink PURE label sleeve (slides LATERALLY along +Y, clean gap!)
+        scene.withLayer(st, 2, LAYERS, [0, 1.94, 2.95], (fLabel) => {
+          const lblZ = baseH + 0.48;
+          const lblH = 0.94;
+          const lblR = R + 0.008;
+          // Smoothly fade the hollow top rim of the sleeve ONLY while floating away (zero leftover vertical stroke!)
+          const rimAlpha = clamp((fLabel - 0.14) / 0.28);
+          if (rimAlpha > 0.01) {
+            scene.custom([cx - lblR, cy - lblR, lblZ, cx + lblR, cy + lblR, lblZ + lblH], (ctx, u, off) => {
+              const N = 64;
+              const topZ = lblZ + lblH + off[2];
+              const ox = cx + off[0], oy = cy + off[1];
+              ctx.save();
+              ctx.globalAlpha = rimAlpha;
+              // Thin hollow pink ring at top of floating sleeve
+              ctx.beginPath();
+              for (let i = 0; i <= N; i++) {
+                const a = (i / N) * Math.PI * 2;
+                const q = iso(ox + Math.cos(a) * lblR, oy + Math.sin(a) * lblR, topZ);
+                if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              }
+              for (let i = N; i >= 0; i--) {
+                const a = (i / N) * Math.PI * 2;
+                const q = iso(ox + Math.cos(a) * (lblR - 0.03), oy + Math.sin(a) * (lblR - 0.03), topZ);
+                ctx.lineTo(q[0], q[1]);
+              }
+              ctx.closePath();
+              ctx.fillStyle = pal.accent1.right;
+              ctx.fill('evenodd');
+              ctx.strokeStyle = pal.ink;
+              ctx.lineWidth = u.ink * 0.9;
+              ctx.stroke();
+              ctx.restore();
+            }, { layer: 0, bias: 0.35, includeInBounds: false });
+          }
+          scene.cylinder(cx, cy, lblZ, lblR, lblH, 'z', 'accent1', {
+            sideColor: pal.accent1.front,
+            frontArcOnly: true,
+            bias: 0.50,
+            wrapDecal: (ctx, projWrap, u) => {
+              // Helper to draw a curved quad strip [s0,s1] x [v0,v1]
+              const strip = (s0, s1, v0, v1, fill, stroke = false) => {
+                const steps = 20;
+                ctx.beginPath();
+                for (let k = 0; k <= steps; k++) {
+                  const q = projWrap(lerp(s0, s1, k / steps), v0);
+                  if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+                }
+                for (let k = steps; k >= 0; k--) {
+                  const q = projWrap(lerp(s0, s1, k / steps), v1);
+                  ctx.lineTo(q[0], q[1]);
+                }
+                ctx.closePath();
+                if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+                if (stroke) { ctx.strokeStyle = pal.ink; ctx.lineWidth = u.detail * 0.85; ctx.stroke(); }
+              };
+
+              // Flat shaded right side of pink label
+              strip(0.56, 1.0, 0, 1, pal.accent1.right);
+
+              // Crisp horizontal white gallery band across middle-lower label
+              strip(0.0, 1.0, 0.22, 0.78, pal.white.top, true);
+              // Subtle shaded right half of white band
+              strip(0.56, 1.0, 0.22, 0.78, pal.white.front);
+
+              // Thin charcoal pin-stripe accent along bottom of white band
+              strip(0.0, 1.0, 0.78, 0.84, pal.charcoal.front, true);
+
+              // Minimalist twin geometric alpine mountain peaks + orange droplet emblem centered at s=0.50
+              const peak = (pts, fill) => {
+                ctx.beginPath();
+                pts.forEach(([s, v], idx) => {
+                  const [px, py] = projWrap(s, v);
+                  if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.strokeStyle = pal.ink;
+                ctx.lineWidth = u.detail * 0.75;
+                ctx.stroke();
+              };
+              // Back right smaller peak
+              peak([[0.49, 0.50], [0.58, 0.30], [0.66, 0.50]], pal.charcoal.front);
+              // Front left main peak
+              peak([[0.34, 0.50], [0.46, 0.27], [0.57, 0.50]], pal.dark.top);
+              // Crisp tiny snow cap on main peak
+              peak([[0.422, 0.34], [0.46, 0.27], [0.495, 0.34]], '#FFFFFF');
+              // Tiny signature tangerine-orange sun / mineral droplet
+              const [sx_, sy_] = projWrap(0.37, 0.33);
+              ctx.beginPath();
+              ctx.arc(sx_, sy_, 0.042, 0, Math.PI * 2);
+              ctx.fillStyle = pal.accent2.top;
+              ctx.fill();
+              ctx.strokeStyle = pal.ink;
+              ctx.lineWidth = u.detail * 0.65;
+              ctx.stroke();
+
+              // Curved crisp "PURE" wordmark wrapping comfortably around the front face
+              drawCurvedText(ctx, projWrap, 'PURE', 0.50, 0.655, 0.37, 0.155, pal.ink, { weight: 800 });
+            },
+          });
+        });
+
+        // 8. Layer 3 — Graceful 2-stage tapered shoulder + threaded hollow neck
+        scene.withLayer(st, 3, LAYERS, [0, 0, 4.22], () => {
+          // Lower gentle curved shoulder collar
+          scene.frustum(cx, cy, bodyTop, R, 0.45, sh1H, 'white', {
+            sideColor: petFill,
+            fillAlpha: 0.42,
+            hideCap: true,
+            highlight: { s0: 0.11, s1: 0.22, alpha: 0.78 },
+            bias: 0.12,
+          });
+          // Upper tapered conical shoulder
+          scene.frustum(cx, cy, bodyTop + sh1H, 0.45, neckR, sh2H, 'white', {
+            sideColor: petFill,
+            fillAlpha: 0.46,
+            hideCap: true,
+            highlight: { s0: 0.11, s1: 0.23, alpha: 0.80 },
+            bias: 0.14,
+          });
+          // Smooth threaded neck + hollow open bottle mouth
+          scene.cylinder(cx, cy, shTop, neckR, neckH, 'z', 'white', {
+            sideColor: pal.white.front,
+            capColor: pal.white.top,
+            fillAlpha: 0.86,
+            innerR: neckR - 0.05,
+            ribs: [0.30, 0.56], // crisp screw threads
+            ribColor: pal.charcoal.front,
+            ribLwMul: 0.95,
+            bias: 0.18,
+          });
+        });
+
+        // 9. Layer 4 — Tamper-evident breakaway safety collar ring (split back/front so neck exits cleanly from inside!)
+        scene.withLayer(st, 4, LAYERS, [0, 0, 4.92], (fRing) => {
+          const rOut = neckR + 0.036;
+          const rIn = neckR - 0.004;
+          const rZ = shTop + 0.025;
+          const rH = 0.095;
+          const isFloating = fRing > 0.06;
+          if (!isFloating) {
+            // Back top-lip rim drawn BEHIND the neck (bias 0.05 < neck 0.18) so edges close seamlessly
+            scene.custom([cx - rOut, cy - rOut, rZ, cx + rOut, cy + rOut, rZ + rH], (ctx, u, off) => {
+              const N = 48, ox = cx + off[0], oy = cy + off[1], tz = rZ + rH + off[2];
+              ctx.save();
+              ctx.beginPath();
+              for (let i = 0; i <= N; i++) {
+                const a = (i / N) * Math.PI * 2;
+                const q = iso(ox + Math.cos(a) * rOut, oy + Math.sin(a) * rOut, tz);
+                if (i === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              }
+              for (let i = N; i >= 0; i--) {
+                const a = (i / N) * Math.PI * 2;
+                const q = iso(ox + Math.cos(a) * rIn, oy + Math.sin(a) * rIn, tz);
+                ctx.lineTo(q[0], q[1]);
+              }
+              ctx.closePath();
+              ctx.fillStyle = pal.charcoal.top;
+              ctx.fill('evenodd');
+              ctx.strokeStyle = pal.ink;
+              ctx.lineWidth = u.ink * 0.9;
+              ctx.stroke();
+              ctx.restore();
+            }, { layer: 0, bias: 0.05, includeInBounds: false });
+          }
+          scene.cylinder(cx, cy, rZ, rOut, rH, 'z', 'charcoal', {
+            frontArcOnly: !isFloating,
+            innerR: isFloating ? rIn : 0,
+            knurl: 14,
+            knurlLwMul: 0.7,
+            bias: 0.26,
+          });
+        });
+
+        // 10. Layer 5 — Tangerine-orange ribbed screw cap (unscrews & lifts smoothly during alive!)
+        scene.withLayer(st, 5, LAYERS, [0, 0, 5.56], () => {
+          scene.withOffset(0, 0, capLift, () => {
+            const capZ = shTop + 0.125;
+            scene.cylinder(cx, cy, capZ, neckR + 0.048, 0.275, 'z', 'accent2', {
+              capColor: pal.accent2.top,
+              sideColor: pal.accent2.front,
+              knurl: 20,
+              capRot: capTwist,
+              knurlColor: pal.accent2.right,
+              knurlLwMul: 0.95,
+              bias: 0.30,
+              capDecal: (ctx, r, u) => {
+                // Embossed concentric inner ring + tiny subtle center dot on top of screw cap
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+                ctx.strokeStyle = pal.accent2.right;
+                ctx.lineWidth = u.detail * 1.1;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+                ctx.fillStyle = pal.accent2.right;
+                ctx.fill();
+              },
+            });
+          });
+        });
+
+        // 11. Alive-state: cheerful escaping fizz bubbles & crisp vector sparkles around open bottle mouth!
+        if (alive > 0.02) {
+          // Escaping tiny bubbles drift up & slightly outward from the open mouth gap (layer 0 behind lifted cap!)
+          scene.custom([cx - 0.5, cy - 0.5, shTop + 0.1, cx + 0.5, cy + 0.5, shTop + 0.45], (ctx, u) => {
+            const pops = [
+              { dx: -0.24, dy:  0.12, ph: 0.00, r: 0.042, col: '#FFFFFF' },
+              { dx:  0.26, dy: -0.08, ph: 0.34, r: 0.038, col: pal.accent1.top },
+              { dx: -0.32, dy:  0.04, ph: 0.67, r: 0.032, col: '#FFFFFF' },
+            ];
+            for (const p of pops) {
+              const pr = (at * 1.15 + p.ph) % 1;
+              const env = Math.sin(pr * Math.PI) * alive;
+              const bx_ = cx + p.dx * (0.55 + pr * 1.35) + Math.sin(at * 5 + p.ph * 8) * 0.025;
+              const by_ = cy + p.dy * (0.55 + pr * 1.35);
+              const bz_ = neckTop + 0.04 + pr * 0.44;
+              const [sx_, sy_] = iso(bx_, by_, bz_);
+              ctx.save();
+              ctx.globalAlpha = env * 0.95;
+              ctx.beginPath();
+              ctx.arc(sx_, sy_, p.r * (0.65 + env * 0.45), 0, Math.PI * 2);
+              ctx.fillStyle = p.col;
+              ctx.fill();
+              ctx.strokeStyle = pal.ink;
+              ctx.lineWidth = u.detail * 0.78;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }, { layer: 4, includeInBounds: false });
+
+          scene.custom([cx - 1.0, cy - 1.0, shTop, cx + 1.0, cy + 1.0, neckTop + 1.1], (ctx, u) => {
+            // 3 crisp editorial 4-point freshness sparkles twinkling around shoulder & label
+            const spks = [
+              { x: cx - 0.80, y: cy + 0.25, z: 2.52, r: 0.115, ph: 0.0 },
+              { x: cx + 0.74, y: cy - 0.10, z: 3.06, r: 0.095, ph: 0.42 },
+              { x: cx - 0.72, y: cy + 0.32, z: 1.18, r: 0.085, ph: 0.78 },
+            ];
+            for (const sp of spks) {
+              const w = Math.sin(((at * 1.35 + sp.ph) % 1) * Math.PI);
+              drawSparkle(ctx, sp.x, sp.y, sp.z, sp.r * w * alive, w * alive, pal.ink, u.detail * 1.05);
+            }
+          }, { layer: 6, includeInBounds: false });
+
+          // 3 tiny fresh condensation droplets hugging the front bottle body (inside silhouette!)
+          const beads = [
+            [cx - 0.10, cy + 0.50, 2.02, 0.036, 0.0],
+            [cx + 0.24, cy + 0.46, 1.94, 0.028, 0.25],
+            [cx - 0.04, cy + 0.52, 0.58, 0.032, 0.50],
+          ];
+          for (const [bx_, by_, bz_, br, delay] of beads) {
+            const sc = clamp((alive - delay * 0.4) / 0.6);
+            if (sc > 0.05) scene.sphere(bx_, by_, bz_, br * sc, 'white', { layer: 5, lwMul: 0.78 });
+          }
+        }
+      },
+    });
+  </script>
+</body>
+</html>

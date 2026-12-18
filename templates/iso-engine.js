@@ -359,6 +359,62 @@
   };
   const DEFAULT_STYLE = 'monograph';
 
+  // ---------- 6 Style-Matched Acoustic Profiles ----------
+  const AUDIO_STYLES = {
+    tactile: {
+      name: 'Studio Tactile',
+      bodyHz: 118, bodyDecay: 0.044, pitchEnv: 1.55,
+      clickHz: 2650, clickQ: 2.8, clickDur: 0.006, clickGain: 0.56,
+      whooshLo: 420, whooshHi: 1450, whooshGain: 0.085,
+      wave: 'sine', roomWet: 0.11, brightness: 1.0, confirmHz: 523.25,
+    },
+    drafting: {
+      name: 'CAD Instrument',
+      bodyHz: 142, bodyDecay: 0.032, pitchEnv: 1.35,
+      clickHz: 3550, clickQ: 4.2, clickDur: 0.0045, clickGain: 0.64,
+      whooshLo: 650, whooshHi: 2200, whooshGain: 0.075,
+      wave: 'triangle', roomWet: 0.09, brightness: 1.18, confirmHz: 659.25,
+    },
+    cyber: {
+      name: 'Cyber Servo',
+      bodyHz: 94, bodyDecay: 0.058, pitchEnv: 2.1,
+      clickHz: 3100, clickQ: 5.5, clickDur: 0.0055, clickGain: 0.58,
+      whooshLo: 520, whooshHi: 2650, whooshGain: 0.095,
+      wave: 'sine', roomWet: 0.14, brightness: 1.12, confirmHz: 587.33,
+      servoChirp: true,
+    },
+    analog: {
+      name: 'Risograph Analog',
+      bodyHz: 108, bodyDecay: 0.050, pitchEnv: 1.25,
+      clickHz: 1850, clickQ: 2.1, clickDur: 0.0075, clickGain: 0.50,
+      whooshLo: 320, whooshHi: 1120, whooshGain: 0.095,
+      wave: 'triangle', roomWet: 0.12, brightness: 0.86, confirmHz: 440.0,
+    },
+    ceramic: {
+      name: 'Nordic Ceramic',
+      bodyHz: 136, bodyDecay: 0.046, pitchEnv: 1.05,
+      clickHz: 1450, clickQ: 1.8, clickDur: 0.008, clickGain: 0.34,
+      whooshLo: 280, whooshHi: 920, whooshGain: 0.068,
+      wave: 'sine', roomWet: 0.15, brightness: 0.78, confirmHz: 523.25,
+    },
+    'retro-1bit': {
+      name: 'Retro Mac 84',
+      bodyHz: 152, bodyDecay: 0.028, pitchEnv: 1.65,
+      clickHz: 2950, clickQ: 3.4, clickDur: 0.004, clickGain: 0.62,
+      whooshLo: 580, whooshHi: 2100, whooshGain: 0.070,
+      wave: 'retro', roomWet: 0.06, brightness: 1.15, confirmHz: 659.25,
+      retroBits: true,
+    },
+  };
+  const STYLE_TO_AUDIO = {
+    monograph: 'tactile',
+    blueprint: 'drafting',
+    'cyber-terminal': 'cyber',
+    risograph: 'analog',
+    'clay-minimal': 'ceramic',
+    'retro-mac': 'retro-1bit',
+  };
+
   // ---------- Math & Easing ----------
   function clamp(v, a = 0, b = 1) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -566,6 +622,7 @@
         settleBlend,
         phase,
         offset(layerIdx, layerCount, vec) {
+          if (evaluate._onLayer) evaluate._onLayer(layerIdx, layerCount, vec, null);
           const f = layerFactor(layerIdx, layerCount);
           return [vec[0] * f, vec[1] * f, vec[2] * f, f];
         },
@@ -576,7 +633,14 @@
       };
     }
 
-    return { duration, evaluate, aliveInStart, aliveInEnd, aliveOutStart, aliveOutEnd, settleEnd, reExplodeStart };
+    return {
+      duration, evaluate,
+      holdStart, assembleStart, assembleSpan, fallDur, bounceDur, bounceAmp,
+      shadowInStart, shadowInEnd,
+      aliveInStart, aliveInEnd, aliveOutStart, aliveOutEnd,
+      reExplodeStart, reExplodeSpan, reExplodeDur,
+      shadowOutStart, shadowOutEnd, settleStart, settleEnd,
+    };
   }
 
   // ---------- Scene Builder ----------
@@ -588,6 +652,7 @@
       this.slabStyle = styleOpts.slabStyle || 'crosshair'; // 'crosshair' | 'grid' | 'plain'
       this.showGuides = styleOpts.showGuides !== false;
       this.items = [];
+      this.layerEvents = [];
       this.slabRect = null; // { x0, y0, x1, y1 } for optional shadow clipping
       this.offsetStack = [[0, 0, 0]];
       this.boundsMinX = Infinity;
@@ -620,6 +685,7 @@
     }
 
     withLayer(tl, idx, count, vec, fn, opts = {}) {
+      this.layerEvents.push({ idx, count, vec: [vec[0] || 0, vec[1] || 0, vec[2] || 0], sound: opts.sound || null });
       const f = tl.layerFactor(idx, count);
       const ox = vec[0] * f, oy = vec[1] * f, oz = vec[2] * f;
       const startLen = this.items.length;
@@ -2515,6 +2581,617 @@
     ctx.restore();
   }
 
+  // ---------- Procedural Stereo Foley & Sound Engine (Zero-Dependency 48kHz DSP) ----------
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 0x13579bdf;
+    return () => {
+      s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashStr(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  function makeBiquad(type, fc, q, sr) {
+    const f = clamp(fc, 25, sr * 0.44);
+    const Q = clamp(q || 1.0, 0.35, 16);
+    const w0 = (2 * Math.PI * f) / sr;
+    const cs = Math.cos(w0), sn = Math.sin(w0);
+    const alpha = sn / (2 * Q);
+    let b0, b1, b2, a0, a1, a2;
+    if (type === 'lp') {
+      b0 = (1 - cs) * 0.5; b1 = 1 - cs; b2 = b0;
+      a0 = 1 + alpha; a1 = -2 * cs; a2 = 1 - alpha;
+    } else if (type === 'hp') {
+      b0 = (1 + cs) * 0.5; b1 = -(1 + cs); b2 = b0;
+      a0 = 1 + alpha; a1 = -2 * cs; a2 = 1 - alpha;
+    } else {
+      // Constant-skirt-normalized bandpass (peak gain = 1)
+      b0 = alpha; b1 = 0; b2 = -alpha;
+      a0 = 1 + alpha; a1 = -2 * cs; a2 = 1 - alpha;
+    }
+    const inv = 1 / a0;
+    let z1 = 0, z2 = 0;
+    const cB0 = b0 * inv, cB1 = b1 * inv, cB2 = b2 * inv, cA1 = a1 * inv, cA2 = a2 * inv;
+    return (x) => {
+      const y = cB0 * x + z1;
+      z1 = cB1 * x - cA1 * y + z2;
+      z2 = cB2 * x - cA2 * y;
+      return y;
+    };
+  }
+
+  function oscWave(phase, type) {
+    if (type === 'triangle') {
+      const u = ((phase / (2 * Math.PI)) % 1 + 1) % 1;
+      return u < 0.25 ? u * 4 : u < 0.75 ? 2 - u * 4 : u * 4 - 4;
+    }
+    if (type === 'retro') {
+      // Band-warmed retro pulse+triangle hybrid (charming 1984 Mac / Playdate bite without harsh alias)
+      return Math.sin(phase) * 0.62 + Math.sin(phase * 3) * 0.24 + Math.sin(phase * 5) * 0.10;
+    }
+    return Math.sin(phase);
+  }
+
+  function inferAliveSfx(title = '', styleKey = 'monograph') {
+    const s = String(title).toLowerCase();
+    if (/water|bottle|soda|drink|sparkling|mineral|aqu|hydro|flask/.test(s)) return 'fizz';
+    if (/espresso|coffee|cafe|tea|kettle|ramen|noodle|soup|steam|kitchen|cook/.test(s)) return 'brew';
+    if (/boombox|radio|cassette|vinyl|turntable|speaker|synth|music|amp|audio|jukebox/.test(s)) return 'boombox';
+    if (/arcade|game|console|gameboy|playdate|pixel|cabinet|pinball|nintendo|switch/.test(s)) return 'arcade';
+    if (styleKey === 'clay-minimal') return 'chime';
+    return 'mechanical';
+  }
+
+  /**
+   * Synthesize a complete, seamlessly looping 48kHz stereo procedural foley track
+   * locked to the exact layer stagger, spring settle, alive micro-story, and reverse re-explode.
+   */
+  function synthesizeAudio(spec, sampleRate = 48000) {
+    const sr = Math.max(22050, Math.round(sampleRate));
+    const duration = Math.max(0.5, spec.duration || 7.0);
+    const N = Math.max(1, Math.round(duration * sr));
+    const L = new Float32Array(N);
+    const R = new Float32Array(N);
+    const rng = makeRng(hashStr(`${spec.title || ''}|${spec.soundStyle || ''}|${spec.aliveSfx || ''}`));
+
+    const styleKey = spec.style || DEFAULT_STYLE;
+    const audioStyleKey = (spec.soundStyle && AUDIO_STYLES[spec.soundStyle])
+      ? spec.soundStyle
+      : (STYLE_TO_AUDIO[styleKey] || 'tactile');
+    const prof = AUDIO_STYLES[audioStyleKey] || AUDIO_STYLES.tactile;
+    const aliveMode = (spec.aliveSfx && spec.aliveSfx !== 'auto')
+      ? spec.aliveSfx
+      : inferAliveSfx(spec.title, styleKey);
+    const masterVol = clamp(spec.volume ?? 1.0, 0, 1.5);
+
+    const addMono = (startSec, buf, gain = 1, pan = 0) => {
+      const p = clamp(pan, -0.85, 0.85);
+      const ang = (p + 1) * Math.PI * 0.25;
+      const gL = Math.cos(ang) * gain;
+      const gR = Math.sin(ang) * gain;
+      const base = Math.round(startSec * sr);
+      for (let i = 0; i < buf.length; i++) {
+        let idx = (base + i) % N;
+        if (idx < 0) idx += N;
+        const v = buf[i];
+        L[idx] += v * gL;
+        R[idx] += v * gR;
+      }
+    };
+
+    const makeSweptNoise = (durSec, f0, f1, q, envFn, curve = 'quad') => {
+      const len = Math.max(8, Math.round(durSec * sr));
+      const out = new Float32Array(len);
+      // Smooth dynamic 1-pole resonant bandpass sweep updated every 16 samples
+      let filt = makeBiquad('bp', f0, q, sr);
+      let pink = 0;
+      for (let i = 0; i < len; i++) {
+        const u = i / (len - 1);
+        if ((i & 15) === 0) {
+          const fu = curve === 'quad' ? u * u : curve === 'exp' ? Math.pow(u, 0.7) : u;
+          filt = makeBiquad('bp', lerp(f0, f1, fu), q, sr);
+        }
+        const white = rng() * 2 - 1;
+        pink = 0.78 * pink + 0.22 * white;
+        const env = envFn(u);
+        out[i] = filt(pink * 2.2) * env;
+      }
+      return out;
+    };
+
+    const makeTone = (durSec, f0, f1, fDecaySec, ampDecaySec, wave = 'sine', attackSec = 0.0012, harm2 = 0.16) => {
+      const len = Math.max(8, Math.round(durSec * sr));
+      const out = new Float32Array(len);
+      let ph = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const freq = f1 + (f0 - f1) * Math.exp(-t / Math.max(0.001, fDecaySec));
+        ph += (2 * Math.PI * freq) / sr;
+        const att = attackSec > 0 ? Math.min(1, t / attackSec) : 1;
+        const tail = Math.min(1, (durSec - t) / 0.004);
+        const env = att * tail * Math.exp(-t / Math.max(0.002, ampDecaySec));
+        const s = oscWave(ph, wave) + harm2 * Math.sin(ph * 2);
+        out[i] = s * env;
+      }
+      return out;
+    };
+
+    const makeClick = (durSec, fc, q, attackSec = 0.0005) => {
+      const len = Math.max(8, Math.round(durSec * sr));
+      const out = new Float32Array(len);
+      const bp = makeBiquad('bp', fc, q, sr);
+      const lp = makeBiquad('lp', Math.min(sr * 0.4, fc * 2.2), 0.7, sr);
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const u = i / (len - 1);
+        const att = Math.min(1, t / attackSec);
+        const env = att * Math.exp(-u * 6.5);
+        const imp = (i < 3 ? (1 - i * 0.25) : 0) + (rng() * 2 - 1) * 0.85;
+        out[i] = lp(bp(imp * 2.4)) * env;
+      }
+      return out;
+    };
+
+    const SCALE = [1.0, 1.1225, 1.2599, 1.4983, 1.6818, 2.0, 2.2449, 2.5198];
+    const tl = spec.timeline || {};
+    const assembleStart = tl.assembleStart ?? 0.65;
+    const assembleSpan = tl.assembleSpan ?? 0.75;
+    const fallDur = tl.fallDur ?? 0.42;
+    const bounceDur = tl.bounceDur ?? 0.22;
+    const reExplodeStart = tl.reExplodeStart ?? 6.12;
+    const reExplodeSpan = tl.reExplodeSpan ?? 0.22;
+    const reExplodeDur = tl.reExplodeDur ?? 0.46;
+    const aliveInStart = tl.aliveInStart ?? 2.50;
+    const aliveInEnd = tl.aliveInEnd ?? 3.35;
+    const aliveOutStart = tl.aliveOutStart ?? 5.45;
+    const aliveOutEnd = tl.aliveOutEnd ?? 5.98;
+
+    // Normalize detected layers (sorted bottom-to-top)
+    let layers = Array.isArray(spec.layers) && spec.layers.length > 0 ? spec.layers.slice() : [
+      { idx: 0, count: 4, vec: [0, 0, 1.2] },
+      { idx: 1, count: 4, vec: [0, 0, 2.4] },
+      { idx: 2, count: 4, vec: [0, 0, 3.6] },
+      { idx: 3, count: 4, vec: [0, 0, 4.8] },
+    ];
+    layers.sort((a, b) => a.idx - b.idx);
+    const nLayers = Math.max(1, layers[0].count || layers.length);
+
+    // 1. Assembly cascade: glide whoosh -> magnetic mechanical snap -> spring micro-settle
+    let lastHitT = assembleStart + fallDur;
+    for (const lay of layers) {
+      const frac = nLayers === 1 ? 0 : lay.idx / (nLayers - 1);
+      const aStart = assembleStart + frac * assembleSpan;
+      const hitT = aStart + fallDur;
+      if (hitT > lastHitT) lastHitT = hitT;
+
+      const vx = (lay.vec && lay.vec[0]) || 0;
+      const vy = (lay.vec && lay.vec[1]) || 0;
+      const vz = (lay.vec && lay.vec[2]) || 0;
+      const dist = Math.hypot(vx, vy, vz);
+      const lateralRatio = dist > 1e-4 ? Math.hypot(vx, vy) / dist : 0;
+      const pan = clamp((vx - vy * 0.7) * 0.14 + (frac - 0.5) * 0.22, -0.42, 0.42);
+      const pitch = SCALE[lay.idx % SCALE.length];
+      const weightGain = lerp(1.08, 0.82, frac);
+
+      // 1a. Anticipation air-glide whoosh during fall
+      const whoosh = makeSweptNoise(
+        fallDur * 0.92,
+        prof.whooshLo * (0.88 + 0.32 * frac),
+        prof.whooshHi * (0.85 + 0.40 * frac),
+        2.1,
+        (u) => Math.pow(Math.sin(u * Math.PI), 1.45) * (0.35 + 0.65 * u),
+        'quad'
+      );
+      addMono(aStart + fallDur * 0.06, whoosh, prof.whooshGain * 1.35 * weightGain, pan * 0.8);
+
+      // 1b. Lateral slide rail brush just before lock (for side-sliding labels/faceplates/handles)
+      if (lateralRatio > 0.28) {
+        const slide = makeSweptNoise(
+          0.055,
+          1600 * prof.brightness,
+          2900 * prof.brightness,
+          3.2,
+          (u) => Math.sin(u * Math.PI) * (0.4 + 0.6 * u),
+          'lin'
+        );
+        addMono(hitT - 0.048, slide, 0.16, pan);
+      }
+
+      // 1c. Mechanical Snap: Body Thock + Precision Detent Click
+      const bodyF = prof.bodyHz * pitch;
+      const thock = makeTone(
+        Math.max(0.06, prof.bodyDecay * 4.2),
+        bodyF * (1 + prof.pitchEnv),
+        bodyF,
+        0.0085,
+        prof.bodyDecay * lerp(1.15, 0.78, frac),
+        prof.wave,
+        0.0008,
+        prof.wave === 'sine' ? 0.18 : 0.08
+      );
+      addMono(hitT, thock, 0.35 * weightGain, pan);
+
+      const click = makeClick(
+        prof.clickDur * 5.2,
+        prof.clickHz * (0.85 + 0.35 * frac) * prof.brightness,
+        prof.clickQ
+      );
+      addMono(hitT, click, prof.clickGain * 0.80 * lerp(0.92, 1.08, frac), pan);
+
+      // Optional subtle harmonic ping for cyber / retro-1bit styles
+      if (prof.servoChirp) {
+        const chirp = makeTone(0.055, bodyF * 4.2, bodyF * 3.0, 0.014, 0.016, 'sine', 0.001, 0);
+        addMono(hitT + 0.002, chirp, 0.12, pan);
+      } else if (prof.retroBits) {
+        const blip = makeTone(0.036, bodyF * 3.0, bodyF * 3.0, 0.01, 0.012, 'retro', 0.0006, 0);
+        addMono(hitT + 0.001, blip, 0.14, pan);
+      }
+
+      // 1d. Delicate spring settle micro-tick at end of 5% bounce
+      const microTick = makeClick(0.016, prof.clickHz * (1.2 + 0.3 * frac), prof.clickQ * 1.15);
+      addMono(hitT + bounceDur * 0.88, microTick, prof.clickGain * 0.22, pan);
+    }
+
+    // 2. All-assembled confirmation latch resonance (subtle warm fifth interval)
+    const confirmT = lastHitT + 0.09;
+    const c1 = makeTone(0.24, prof.confirmHz, prof.confirmHz, 0.01, 0.075, prof.wave, 0.003, 0.06);
+    const c2 = makeTone(0.28, prof.confirmHz * 1.4983, prof.confirmHz * 1.4983, 0.01, 0.095, 'sine', 0.006, 0);
+    addMono(confirmT, c1, 0.11, -0.16);
+    addMono(confirmT + 0.022, c2, 0.095, 0.16);
+
+    // 3. Scene-specific Alive Micro-Story Soundscape
+    const aliveLen = Math.max(0.2, aliveOutEnd - aliveInStart);
+    if (aliveMode === 'fizz') {
+      // Mineral Water Bottle: pressurized cap unseal "psst!" + sparkling effervescent bubbles + cap reseal
+      const unsealClick = makeClick(0.028, 3400, 3.2);
+      addMono(aliveInStart, unsealClick, 0.48, 0.08);
+      const psst = makeSweptNoise(
+        0.24,
+        2800, 6200, 1.35,
+        (u) => Math.min(1, u / 0.10) * Math.exp(-u * 3.2),
+        'exp'
+      );
+      addMono(aliveInStart + 0.012, psst, 0.46, 0.05);
+
+      // Gentle sparkling fizz shimmer bed
+      const fizzBed = makeSweptNoise(
+        aliveLen * 0.92,
+        4400, 5600, 0.95,
+        (u) => Math.sin(u * Math.PI) * 0.88,
+        'lin'
+      );
+      addMono(aliveInStart + 0.10, fizzBed, 0.078, 0);
+
+      // 16 crystalline rising liquid bubbles (authentic upward-chirping Minnaert bubbles)
+      const nBubbles = 16;
+      const bStart = aliveInStart + 0.24;
+      const bSpan = Math.max(0.4, aliveOutStart - bStart - 0.06);
+      for (let i = 0; i < nBubbles; i++) {
+        const bt = bStart + (i / nBubbles) * bSpan + (rng() - 0.5) * 0.08;
+        const fBase = lerp(680, 1680, rng());
+        const bDur = lerp(0.022, 0.038, rng());
+        const bLen = Math.max(8, Math.round(bDur * sr));
+        const bBuf = new Float32Array(bLen);
+        let ph = 0;
+        for (let k = 0; k < bLen; k++) {
+          const u = k / (bLen - 1);
+          const freq = fBase * (1 + 0.95 * u * u);
+          ph += (2 * Math.PI * freq) / sr;
+          bBuf[k] = Math.sin(ph) * Math.sin(u * Math.PI) * Math.pow(1 - u, 0.45);
+        }
+        addMono(bt, bBuf, lerp(0.16, 0.27, rng()), lerp(-0.38, 0.38, rng()));
+      }
+
+      // Airtight cap reseal click on power-down
+      const sealClick = makeClick(0.026, 2600, 2.8);
+      const sealThock = makeTone(0.05, 290, 165, 0.008, 0.018, 'sine', 0.001, 0.1);
+      addMono(aliveOutStart + 0.04, sealThock, 0.32, 0);
+      addMono(aliveOutStart + 0.04, sealClick, 0.44, 0);
+
+    } else if (aliveMode === 'brew') {
+      // Espresso Machine: toggle switch clack + warm pump purr + velvet steam hiss + espresso drips + puff
+      addMono(aliveInStart, makeClick(0.024, 3100, 3.0), 0.52, -0.14);
+      addMono(aliveInStart, makeTone(0.045, 240, 130, 0.006, 0.018, 'triangle', 0.0008, 0.1), 0.32, -0.14);
+
+      // Warm vibratory pump purr + gentle steam hiss across extraction
+      const brewDur = Math.max(0.3, aliveOutStart - aliveInStart + 0.12);
+      const pLen = Math.round(brewDur * sr);
+      const pump = new Float32Array(pLen);
+      const lpPump = makeBiquad('lp', 280, 0.85, sr);
+      for (let i = 0; i < pLen; i++) {
+        const t = i / sr;
+        const u = i / (pLen - 1);
+        const env = Math.min(1, u / 0.16) * Math.min(1, (1 - u) / 0.18);
+        const mod = 0.86 + 0.14 * Math.sin(2 * Math.PI * 11 * t);
+        const sig = Math.sin(2 * Math.PI * 58 * t) * 0.55 + Math.sin(2 * Math.PI * 116 * t) * 0.30 + Math.sin(2 * Math.PI * 174 * t) * 0.15;
+        pump[i] = lpPump(sig * mod) * env;
+      }
+      addMono(aliveInStart + 0.06, pump, 0.24, 0);
+
+      const steam = makeSweptNoise(
+        brewDur * 0.92,
+        2200, 3600, 1.35,
+        (u) => Math.sin(u * Math.PI) * (0.45 + 0.55 * Math.sin(u * Math.PI)),
+        'lin'
+      );
+      addMono(aliveInStart + 0.14, steam, 0.16, 0.12);
+
+      // 7 warm ceramic cup drips
+      const dStart = aliveInStart + 0.42;
+      const dSpan = Math.max(0.4, aliveOutStart - dStart - 0.15);
+      for (let i = 0; i < 7; i++) {
+        const dt = dStart + (i / 7) * dSpan + (rng() - 0.5) * 0.06;
+        const f0 = lerp(520, 880, i / 7);
+        const dLen = Math.round(0.028 * sr);
+        const dBuf = new Float32Array(dLen);
+        let ph = 0;
+        for (let k = 0; k < dLen; k++) {
+          const u = k / (dLen - 1);
+          ph += (2 * Math.PI * f0 * (1 + 0.72 * u * u)) / sr;
+          dBuf[k] = Math.sin(ph) * Math.sin(u * Math.PI) * Math.exp(-u * 2.0);
+        }
+        addMono(dt, dBuf, 0.24, lerp(-0.18, 0.22, rng()));
+      }
+
+      // Solenoid pressure release puff + toggle off
+      const puff = makeSweptNoise(0.22, 3400, 1500, 1.5, (u) => Math.min(1, u / 0.08) * Math.exp(-u * 3.6), 'exp');
+      addMono(aliveOutStart, puff, 0.28, 0.14);
+      addMono(aliveOutStart + 0.04, makeClick(0.02, 2600, 2.8), 0.38, -0.14);
+
+    } else if (aliveMode === 'boombox') {
+      // Retro Boombox: cassette button clunk + telescopic antenna zip + beat-synced warm lo-fi groove!
+      addMono(aliveInStart, makeTone(0.055, 190, 92, 0.008, 0.022, 'triangle', 0.0008, 0.15), 0.36, -0.10);
+      addMono(aliveInStart, makeClick(0.024, 2400, 2.6), 0.46, -0.10);
+
+      // Telescopic chrome antenna zip-up
+      const antUpDur = Math.max(0.25, (aliveInEnd - aliveInStart) * 0.78);
+      const antUp = makeSweptNoise(antUpDur, 920, 3500, 5.2, (u) => Math.sin(u * Math.PI), 'exp');
+      addMono(aliveInStart + 0.06, antUp, 0.14, -0.28);
+
+      // Synced warm lo-fi beat locked to visual speaker pulse: sin(at * 9.5) -> peak every 2*PI/9.5 = 0.66139s!
+      const beatPeriod = (2 * Math.PI) / 9.5;
+      const firstPeakOffset = (Math.PI * 0.5) / 9.5; // ~0.165s after aliveInStart
+      const chords = [
+        [261.63, 311.13, 392.00, 466.16], // Cm7
+        [293.66, 349.23, 440.00, 523.25], // Dm7
+        [233.08, 293.66, 349.23, 440.00], // Bbmaj7
+        [261.63, 329.63, 392.00, 466.16], // C7
+      ];
+      let beatIdx = 0;
+      for (let bt = aliveInStart + firstPeakOffset; bt < aliveOutStart + 0.02; bt += beatPeriod) {
+        const envGate = clamp((bt - aliveInStart) / 0.35) * clamp((aliveOutEnd - bt) / 0.45);
+        if (envGate > 0.08) {
+          // Warm punchy sub-kick on speaker woofer bounce
+          const kick = makeTone(0.14, 138, 48, 0.016, 0.052, 'sine', 0.0012, 0.12);
+          addMono(bt, kick, 0.36 * envGate, 0);
+
+          // Warm lo-fi Rhodes chord stab on beat
+          const chord = chords[beatIdx % chords.length];
+          for (let ci = 0; ci < chord.length; ci++) {
+            const note = makeTone(0.46, chord[ci], chord[ci], 0.01, 0.18, 'sine', 0.010, 0.14);
+            addMono(bt + ci * 0.006, note, 0.062 * envGate, (ci - 1.5) * 0.16);
+          }
+
+          // Subtle crisp hi-hat tick on the offbeat
+          const hatT = bt + beatPeriod * 0.5;
+          if (hatT < aliveOutStart) {
+            const hat = makeClick(0.024, 6800, 2.2);
+            addMono(hatT, hat, 0.14 * envGate, 0.18);
+          }
+        }
+        beatIdx++;
+      }
+
+      // Antenna retract zip-down + stop clack
+      const antDown = makeSweptNoise(0.32, 3300, 880, 4.8, (u) => Math.sin(u * Math.PI), 'lin');
+      addMono(aliveOutStart + 0.02, antDown, 0.12, -0.28);
+      addMono(aliveOutEnd - 0.08, makeClick(0.022, 2100, 2.4), 0.34, -0.10);
+
+    } else if (aliveMode === 'arcade') {
+      // Retro Arcade: iconic coin double-chime + playful 8-bit Space-Invaders blips & joystick clicks!
+      addMono(aliveInStart, makeTone(0.085, 987.77, 987.77, 0.01, 0.045, 'retro', 0.0015, 0.05), 0.24, 0.05);
+      addMono(aliveInStart + 0.072, makeTone(0.28, 1318.51, 1318.51, 0.01, 0.11, 'retro', 0.0015, 0.05), 0.26, -0.05);
+
+      // Classic 4-note low Space-Invaders pulse march across Alive window
+      const bassNotes = [164.81, 146.83, 130.81, 123.47];
+      const mStart = aliveInStart + 0.42;
+      let step = 0;
+      for (let mt = mStart; mt < aliveOutStart - 0.05; mt += 0.30) {
+        const nf = bassNotes[step % bassNotes.length];
+        const b = makeTone(0.095, nf, nf * 0.96, 0.02, 0.045, 'retro', 0.002, 0.08);
+        addMono(mt, b, 0.15, (step & 1) ? 0.10 : -0.10);
+        // Subtle joystick Sanwa microswitch click on alternating steps
+        if (step % 2 === 0) {
+          addMono(mt + 0.12, makeClick(0.014, 3400, 3.4), 0.20, -0.22);
+        }
+        // Playful retro laser pew every 3rd step
+        if (step % 3 === 1 && mt + 0.16 < aliveOutStart) {
+          const pew = makeTone(0.085, 1480, 360, 0.022, 0.038, 'retro', 0.001, 0);
+          addMono(mt + 0.16, pew, 0.14, 0.22);
+        }
+        step++;
+      }
+
+      // Gentle CRT power-down descending sweep
+      const pDown = makeTone(0.24, 720, 125, 0.055, 0.09, 'retro', 0.002, 0.05);
+      addMono(aliveOutStart + 0.02, pDown, 0.18, 0);
+
+    } else if (aliveMode === 'chime') {
+      // Serene Nordic ceramic / warm harmonic triad swell
+      const notes = [349.23, 523.25, 659.25];
+      notes.forEach((f, idx) => {
+        const bell = makeTone(1.15, f, f, 0.01, 0.42, 'sine', 0.028, 0.06);
+        addMono(aliveInStart + idx * 0.085, bell, 0.11, (idx - 1) * 0.22);
+      });
+      const release = makeTone(0.55, 523.25, 523.25, 0.01, 0.18, 'sine', 0.015, 0.04);
+      addMono(aliveOutStart, release, 0.085, 0);
+
+    } else if (aliveMode !== 'none') {
+      // Universal 'mechanical' standby: power switch click + soft harmonic wake + quiet servo ticks + off click
+      addMono(aliveInStart, makeClick(0.022, prof.clickHz * 1.1, prof.clickQ), 0.38, -0.10);
+      addMono(aliveInStart + 0.015, makeTone(0.28, prof.confirmHz * 0.75, prof.confirmHz, 0.025, 0.11, 'sine', 0.006, 0.05), 0.13, 0.10);
+      for (let tt = aliveInStart + 0.55; tt < aliveOutStart - 0.1; tt += 0.52) {
+        addMono(tt, makeClick(0.014, prof.clickHz * 1.25, prof.clickQ * 1.2), 0.12, ((Math.round(tt * 2) & 1) ? 0.15 : -0.15));
+      }
+      addMono(aliveOutStart + 0.02, makeClick(0.020, prof.clickHz * 0.85, prof.clickQ), 0.30, -0.10);
+    }
+
+    // 4. Snappy reverse-stagger re-explosion (top layer pops off first!)
+    for (const lay of layers) {
+      const frac = nLayers === 1 ? 0 : lay.idx / (nLayers - 1);
+      const rStart = reExplodeStart + (1 - frac) * reExplodeSpan;
+      const vx = (lay.vec && lay.vec[0]) || 0;
+      const vy = (lay.vec && lay.vec[1]) || 0;
+      const pan = clamp((vx - vy * 0.7) * 0.14 + (frac - 0.5) * 0.22, -0.42, 0.42);
+      const pitch = SCALE[lay.idx % SCALE.length];
+
+      // Crisp upward magnetic pop-unlatch
+      const popDur = 0.032;
+      const popLen = Math.max(8, Math.round(popDur * sr));
+      const popBuf = new Float32Array(popLen);
+      let ph = 0;
+      const fStart = prof.bodyHz * pitch * 1.15;
+      for (let k = 0; k < popLen; k++) {
+        const u = k / (popLen - 1);
+        const freq = fStart * (1 + 2.4 * u);
+        ph += (2 * Math.PI * freq) / sr;
+        popBuf[k] = oscWave(ph, prof.wave) * Math.min(1, u / 0.08) * Math.exp(-u * 4.5);
+      }
+      addMono(rStart, popBuf, 0.42, pan);
+      addMono(rStart, makeClick(0.018, prof.clickHz * (1.05 + 0.25 * frac), prof.clickQ), prof.clickGain * 0.72, pan);
+
+      // Nimble upward lift whoosh (wraps seamlessly past duration if needed!)
+      const lift = makeSweptNoise(
+        reExplodeDur * 0.78,
+        prof.whooshLo * (1.1 + 0.3 * frac),
+        prof.whooshHi * (1.15 + 0.35 * frac),
+        2.3,
+        (u) => Math.sin(u * Math.PI) * Math.pow(1 - u, 0.55),
+        'exp'
+      );
+      addMono(rStart + 0.012, lift, prof.whooshGain * 1.35, pan * 0.85);
+    }
+
+    // 5. Circular Studio Early-Reflection Room (intimate dry studio tabletop, zero metallic ring)
+    const wet = prof.roomWet ?? 0.10;
+    if (wet > 0.005) {
+      const d1 = Math.round(0.0113 * sr);
+      const d2 = Math.round(0.0179 * sr);
+      const d3 = Math.round(0.0137 * sr);
+      const d4 = Math.round(0.0227 * sr);
+      const outL = new Float32Array(N);
+      const outR = new Float32Array(N);
+      const lpL = makeBiquad('lp', 3800, 0.707, sr);
+      const lpR = makeBiquad('lp', 3800, 0.707, sr);
+      // Short circular warmup so sample 0 starts cleanly in steady state
+      const warm = Math.min(N, Math.round(0.04 * sr));
+      for (let i = N - warm; i < N; i++) {
+        lpL(L[(i - d1 + N) % N] * 0.62 + R[(i - d2 + N) % N] * 0.38);
+        lpR(R[(i - d3 + N) % N] * 0.62 + L[(i - d4 + N) % N] * 0.38);
+      }
+      for (let i = 0; i < N; i++) {
+        const reflL = lpL(L[(i - d1 + N) % N] * 0.62 + R[(i - d2 + N) % N] * 0.38);
+        const reflR = lpR(R[(i - d3 + N) % N] * 0.62 + L[(i - d4 + N) % N] * 0.38);
+        outL[i] = L[i] + reflL * wet;
+        outR[i] = R[i] + reflR * wet;
+      }
+      L.set(outL);
+      R.set(outR);
+    }
+
+    // 6. Circular DC-Block High-Pass (28Hz) + Loudness Calibration + Transparent Ceiling Limiter (-1.4 dBFS)
+    const hpL = makeBiquad('hp', 28, 0.707, sr);
+    const hpR = makeBiquad('hp', 28, 0.707, sr);
+    const hpWarm = Math.min(N, Math.round(0.08 * sr));
+    for (let i = N - hpWarm; i < N; i++) { hpL(L[i]); hpR(R[i]); }
+    let sumSq = 0, activeCnt = 0, rawPeak = 1e-6;
+    for (let i = 0; i < N; i++) {
+      const vl = hpL(L[i]);
+      const vr = hpR(R[i]);
+      L[i] = vl;
+      R[i] = vr;
+      const a = Math.max(Math.abs(vl), Math.abs(vr));
+      if (a > rawPeak) rawPeak = a;
+      if (a > 0.0025) { sumSq += 0.5 * (vl * vl + vr * vr); activeCnt++; }
+    }
+    const activeRms = activeCnt > 0 ? Math.sqrt(sumSq / activeCnt) : 0.05;
+    // Target active RMS ~ -17.5 dBFS (0.133), capped so peaks stay natural and punchy
+    const targetGain = Math.min(0.133 / Math.max(activeRms, 0.015), 0.96 / rawPeak) * masterVol;
+
+    const ceil = 0.85; // -1.41 dBFS hard true-peak ceiling
+    const knee = 0.70;
+    const head = ceil - knee;
+    let finalPeak = 0, totalSq = 0;
+    const limitSample = (x) => {
+      const ax = Math.abs(x);
+      if (ax <= knee) return x;
+      return Math.sign(x) * (knee + head * Math.tanh((ax - knee) / head));
+    };
+    for (let i = 0; i < N; i++) {
+      const sl = limitSample(L[i] * targetGain);
+      const srS = limitSample(R[i] * targetGain);
+      L[i] = sl;
+      R[i] = srS;
+      const a = Math.max(Math.abs(sl), Math.abs(srS));
+      if (a > finalPeak) finalPeak = a;
+      totalSq += 0.5 * (sl * sl + srS * srS);
+    }
+    const rmsDb = 20 * Math.log10(Math.max(1e-6, Math.sqrt(totalSq / N)));
+    const peakDb = 20 * Math.log10(Math.max(1e-6, finalPeak));
+    return {
+      left: L, right: R, sampleRate: sr, duration, frames: N,
+      audioStyle: audioStyleKey, aliveSfx: aliveMode,
+      peakDb: Number(peakDb.toFixed(2)), rmsDb: Number(rmsDb.toFixed(2)),
+    };
+  }
+
+  /** Encode Float32 stereo channels into standard 16-bit PCM WAV Base64 string (chunked, zero stack blowup). */
+  function encodeWavBase64(left, right, sampleRate = 48000) {
+    const numFrames = left.length;
+    const dataBytes = numFrames * 4; // 2ch * 16bit
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);           // PCM chunk size
+    view.setUint16(20, 1, true);            // PCM format
+    view.setUint16(22, 2, true);            // stereo
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 4, true);
+    view.setUint16(32, 4, true);            // block align
+    view.setUint16(34, 16, true);           // bits per sample
+    writeStr(36, 'data');
+    view.setUint32(40, dataBytes, true);
+    let pos = 44;
+    for (let i = 0; i < numFrames; i++) {
+      const sl = clamp(left[i], -1, 1);
+      const srS = clamp(right[i], -1, 1);
+      view.setInt16(pos, sl < 0 ? Math.round(sl * 32768) : Math.round(sl * 32767), true);
+      view.setInt16(pos + 2, srS < 0 ? Math.round(srS * 32768) : Math.round(srS * 32767), true);
+      pos += 4;
+    }
+    const bytes = new Uint8Array(buf);
+    const chunks = [];
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return btoa(chunks.join(''));
+  }
+
   // ---------- Mount & Interactive Preview ----------
   function mount(config) {
     const params = new URLSearchParams(global.location.search);
@@ -2580,7 +3257,60 @@
     const refAsmB = buildAt((tl.aliveInEnd + tl.aliveOutStart) * 0.5).scene.getBounds(true);
     const refAsmC = buildAt(tl.aliveOutEnd - 0.01).scene.getBounds(true);
     const assembledBounds = mergeBounds(mergeBounds(refAsmA, refAsmB), refAsmC);
-    const refExp0 = buildAt(0).scene.getBounds(false);
+
+    // Capture exact layer stagger metadata automatically from t=0 scene build for frame-accurate SFX!
+    const detectedLayersMap = new Map();
+    const recordLayer = (idx, count, vec, sound) => {
+      const mag = Math.hypot(vec[0] || 0, vec[1] || 0, vec[2] || 0);
+      const prev = detectedLayersMap.get(idx);
+      if (!prev || mag > prev.mag) {
+        detectedLayersMap.set(idx, { idx, count, vec: [vec[0] || 0, vec[1] || 0, vec[2] || 0], sound: sound || null, mag });
+      }
+    };
+    tl.evaluate._onLayer = recordLayer;
+    const refExpScene = buildAt(0).scene;
+    tl.evaluate._onLayer = null;
+    for (const ev of refExpScene.layerEvents) recordLayer(ev.idx, ev.count, ev.vec, ev.sound);
+    const detectedLayers = Array.from(detectedLayersMap.values())
+      .sort((a, b) => a.idx - b.idx)
+      .map(({ idx, count, vec, sound }) => ({ idx, count, vec, sound }));
+    const refExp0 = refExpScene.getBounds(false);
+
+    const soundCfg = config.sound || {};
+    let soundStyleOverride = params.get('soundStyle') || soundCfg.style || 'auto';
+    let aliveSfxOverride = params.get('aliveSfx') || soundCfg.alive || 'auto';
+    let audioVolume = params.has('audioVol') ? parseFloat(params.get('audioVol')) : (soundCfg.volume ?? 1.0);
+
+    function getAudioSpec(overrides = {}) {
+      const stKey = overrides.style || styleKey;
+      const sndStyle = overrides.soundStyle || (soundStyleOverride !== 'auto' ? soundStyleOverride : (STYLE_TO_AUDIO[stKey] || 'tactile'));
+      const aliveSfx = overrides.aliveSfx || (aliveSfxOverride !== 'auto' ? aliveSfxOverride : inferAliveSfx(title, stKey));
+      return {
+        title,
+        style: stKey,
+        soundStyle: sndStyle,
+        aliveSfx,
+        volume: overrides.volume ?? audioVolume,
+        duration,
+        layers: detectedLayers,
+        timeline: {
+          holdStart: tl.holdStart,
+          assembleStart: tl.assembleStart,
+          assembleSpan: tl.assembleSpan,
+          fallDur: tl.fallDur,
+          bounceDur: tl.bounceDur,
+          bounceAmp: tl.bounceAmp,
+          aliveInStart: tl.aliveInStart,
+          aliveInEnd: tl.aliveInEnd,
+          aliveOutStart: tl.aliveOutStart,
+          aliveOutEnd: tl.aliveOutEnd,
+          reExplodeStart: tl.reExplodeStart,
+          reExplodeSpan: tl.reExplodeSpan,
+          reExplodeDur: tl.reExplodeDur,
+          settleEnd: tl.settleEnd,
+        },
+      };
+    }
 
     const assembledCam = fitRect(assembledBounds, assembledRect);
     const assembledScale = assembledCam.scale;
@@ -2712,11 +3442,28 @@
         if (opts.guides != null) showGuides = !!opts.guides;
         if (opts.frame != null) showFrame = !!opts.frame;
       },
+      getAudioSpec(opts = {}) { return getAudioSpec(opts); },
+      renderAudioWav(opts = {}) {
+        const sr = opts.sampleRate || 48000;
+        const spec = getAudioSpec(opts);
+        const res = synthesizeAudio(spec, sr);
+        return {
+          wavBase64: encodeWavBase64(res.left, res.right, res.sampleRate),
+          sampleRate: res.sampleRate,
+          duration: res.duration,
+          audioStyle: res.audioStyle,
+          aliveSfx: res.aliveSfx,
+          peakDb: res.peakDb,
+          rmsDb: res.rmsDb,
+        };
+      },
       getMeta() {
+        const aSpec = getAudioSpec();
         return {
           title, fig, duration, fps, width: viewW, height: viewH, supersample: dpr,
           style: styleKey, styles: Object.keys(STYLES),
           palette: paletteKey, palettes: Object.keys(PALETTES),
+          audioStyle: aSpec.soundStyle, aliveSfx: aSpec.aliveSfx,
           shadowStyle, slabStyle, frameStyle, backdropStyle, showGuides, showFrame,
           refExpBounds: refExp0, assembledBounds,
         };
@@ -2812,16 +3559,77 @@
     const btnFrame = mkCtrl('button');
     btnFrame.textContent = 'Frame';
 
+    const btnSound = mkCtrl('button');
+    btnSound.textContent = 'SFX';
+    btnSound.title = 'Toggle procedural sound effects (M)';
+
     const btnPng = mkCtrl('button');
     btnPng.textContent = 'PNG';
     btnPng.title = 'Save current frame as PNG';
 
-    hud.append(btnPlay, slider, readout, selStyle, selPal, selShadow, btnFrame, btnPng);
+    hud.append(btnPlay, slider, readout, selStyle, selPal, selShadow, btnFrame, btnSound, btnPng);
     document.body.appendChild(hud);
 
     let playing = true;
     let curT = 0;
     let lastTs = performance.now();
+
+    // ---------- Sample-Accurate Seamless Web Audio Preview Player ----------
+    let soundOn = false;
+    let audioCtx = null;
+    let audioBuf = null;
+    let audioBufKey = '';
+    let audioSrc = null;
+    let audioStartCtxTime = 0;
+    let audioStartOffset = 0;
+
+    function stopAudioSrc() {
+      if (audioSrc) {
+        try { audioSrc.stop(); } catch {}
+        try { audioSrc.disconnect(); } catch {}
+        audioSrc = null;
+      }
+    }
+
+    function ensureAudioBuffer() {
+      if (!audioCtx) {
+        const AC = global.AudioContext || global.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      const spec = getAudioSpec();
+      const key = `${spec.soundStyle}|${spec.aliveSfx}|${spec.volume}|${audioCtx.sampleRate}`;
+      if (audioBuf && audioBufKey === key) return audioBuf;
+      const res = synthesizeAudio(spec, audioCtx.sampleRate);
+      const buf = audioCtx.createBuffer(2, res.frames, res.sampleRate);
+      buf.copyToChannel(res.left, 0);
+      buf.copyToChannel(res.right, 1);
+      audioBuf = buf;
+      audioBufKey = key;
+      return audioBuf;
+    }
+
+    function startAudioAt(tSec) {
+      if (!soundOn || !playing) return;
+      const buf = ensureAudioBuffer();
+      if (!buf || !audioCtx) return;
+      stopAudioSrc();
+      const launch = () => {
+        if (!soundOn || !playing) return;
+        stopAudioSrc();
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(audioCtx.destination);
+        const offset = ((tSec % duration) + duration) % duration;
+        audioStartOffset = offset;
+        audioStartCtxTime = audioCtx.currentTime;
+        src.start(0, offset);
+        audioSrc = src;
+      };
+      if (audioCtx.state === 'suspended') audioCtx.resume().then(launch).catch(() => {});
+      else launch();
+    }
 
     function themeHud() {
       const pal = getPal();
@@ -2842,12 +3650,16 @@
       btnFrame.style.border = `1px solid ${showFrame ? pal.ink : pal.frameLine}`;
       btnFrame.style.background = showFrame ? pal.accent1.top : pal.bg;
       btnFrame.style.color = isDark && showFrame ? '#FFFFFF' : pal.ink;
+      btnSound.style.border = `1px solid ${soundOn ? pal.ink : pal.frameLine}`;
+      btnSound.style.background = soundOn ? pal.accent2.top : pal.bg;
+      btnSound.style.color = soundOn ? '#FFFFFF' : pal.ink;
     }
 
     function syncUI(state) {
       slider.value = state.t.toFixed(3);
       readout.textContent = `${state.t.toFixed(2)}s · ${state.phase.toUpperCase()}`;
       btnPlay.textContent = playing ? 'Pause' : 'Play';
+      btnSound.textContent = soundOn ? 'SFX ON' : 'SFX';
       selStyle.value = styleKey;
       selPal.value = paletteKey;
       selShadow.value = shadowStyle;
@@ -2857,15 +3669,25 @@
     btnPlay.addEventListener('click', () => {
       playing = !playing;
       lastTs = performance.now();
+      if (playing) startAudioAt(curT);
+      else stopAudioSrc();
+      syncUI(renderFrame(curT));
+    });
+    btnSound.addEventListener('click', () => {
+      soundOn = !soundOn;
+      if (soundOn && playing) startAudioAt(curT);
+      else stopAudioSrc();
       syncUI(renderFrame(curT));
     });
     slider.addEventListener('input', () => {
       playing = false;
+      stopAudioSrc();
       curT = parseFloat(slider.value);
       syncUI(renderFrame(curT));
     });
     selStyle.addEventListener('change', () => {
       applyStylePreset(selStyle.value);
+      if (soundOn && playing) startAudioAt(curT);
       syncUI(renderFrame(curT));
     });
     selPal.addEventListener('change', () => {
@@ -2889,15 +3711,22 @@
     });
     global.addEventListener('keydown', (e) => {
       if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
-      else if (e.code === 'ArrowRight') { playing = false; curT = (curT + 1 / fps) % duration; syncUI(renderFrame(curT)); }
-      else if (e.code === 'ArrowLeft') { playing = false; curT = (curT - 1 / fps + duration) % duration; syncUI(renderFrame(curT)); }
+      else if (e.code === 'KeyM') { e.preventDefault(); btnSound.click(); }
+      else if (e.code === 'ArrowRight') { playing = false; stopAudioSrc(); curT = (curT + 1 / fps) % duration; syncUI(renderFrame(curT)); }
+      else if (e.code === 'ArrowLeft') { playing = false; stopAudioSrc(); curT = (curT - 1 / fps + duration) % duration; syncUI(renderFrame(curT)); }
     });
     global.addEventListener('resize', () => { resize(); syncUI(renderFrame(curT)); });
 
     function tick(now) {
       const dt = Math.min(0.1, (now - lastTs) / 1000);
       lastTs = now;
-      if (playing) curT = (curT + dt) % duration;
+      if (playing) {
+        if (soundOn && audioSrc && audioCtx && audioCtx.state === 'running') {
+          curT = ((audioStartOffset + (audioCtx.currentTime - audioStartCtxTime)) % duration + duration) % duration;
+        } else {
+          curT = (curT + dt) % duration;
+        }
+      }
       syncUI(renderFrame(curT));
       global.requestAnimationFrame(tick);
     }
@@ -2973,12 +3802,13 @@
   };
 
   global.IsoMotion = {
-    COS30, SIN30, PALETTES, STYLES,
+    COS30, SIN30, PALETTES, STYLES, AUDIO_STYLES, STYLE_TO_AUDIO,
     iso, clamp, lerp, invLerp, smoothstep,
     easeInQuad, easeOutQuad, easeInOutQuad,
     easeInCubic, easeOutCubic, easeInOutCubic,
     easeOutQuart, easeInOutQuart, easeOutBack,
     dropBounceOffset, mixHex, shadeHex, resolveColor, resolveFlat,
+    synthesizeAudio, encodeWavBase64, inferAliveSfx,
     createTimeline, IsoScene, mount, decals,
   };
 })(window);

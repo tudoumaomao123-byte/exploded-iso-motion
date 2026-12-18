@@ -1,6 +1,6 @@
 # exploded-iso-motion
 
-An **Agent Skill** and zero-dependency Canvas 2D engine for generating crisp, seamlessly looping **60fps isometric 2.5D exploded-view assembly animations** across **6 original visual styles** and **10 curated palettes**.
+An **Agent Skill** and zero-dependency Canvas 2D + 48kHz procedural Web Audio engine for generating crisp, seamlessly looping **60fps isometric 2.5D exploded-view assembly animations with synchronized mechanical sound effects** across **6 original visual styles** and **10 curated palettes**.
 
 > **Pure programmatic rendering** — no AI video diffusion, no WebGL/Blender, no `npm install`. Deterministic HTML5 Canvas 2D + headless Chrome CDP + `ffmpeg` renders `1080×1080 @ 60fps` (2× supersampled) in **~14 seconds**.
 
@@ -41,8 +41,9 @@ Switch the entire art direction—backdrop, frame chrome, ink treatment, plinth 
 - **Clean occlusion & interior anatomy** — 3D AABB topological painter's sort with `{ interior: true }` nesting support so hidden cores (PCB, boiler, speaker drivers, water column) tuck cleanly inside outer shells when assembled and reveal themselves when exploded.
 - **Dashed alignment guide axes** — faint dashed assembly lines with anchor dots automatically link separated parts back to their seating seam and vanish smoothly upon landing.
 - **7.0 s seamless loop** — exploded hold → bottom-to-top staggered magnetic snap (`easeInCubic` glide + damped `5.2%` spring settle) → dynamic auto-fit camera framing → active micro-story that cleanly powers down → snappy `~2×` faster reverse-stagger re-explosion.
-- **Interactive offline preview** — open any `.html` scene directly in a browser (no server required) for Play/Pause (`Space`), single-frame stepping (`←`/`→`), scrubber bar, **live `Style` + `Palette` + `Shadow` switchers**, `Frame` toggle, and PNG export.
-- **Zero-dependency renderer & QA gate** — Node 22+ built-in `WebSocket` talks directly to local Chrome/Chromium/Edge via CDP (macOS, Linux, Windows); `qa_verify.py` validates codec, loop seam (`MAE` & `max`), framing margin, camera steadiness (`0 px` jitter) on both light and dark styles, and exports a 5×4 contact sheet.
+- **Built-in 48kHz stereo procedural SFX** — zero external audio files or licenses required. Synthesizes frame-accurate anticipation air-glides, pentatonic ascending mechanical snap/thock detents, lateral rail slide brushes, spring-settle micro-ticks, scene-specific `alive` foley (`fizz`, `brew`, `boombox` beat-synced to the speaker pulse, `arcade` coin/8-bit blips, `chime`, `mechanical`), and snappy reverse-stagger unlatch pops with circular seamless-loop tail wrapping and `-1.5 dBFS` mastering. Each visual style automatically pairs with a matching acoustic character (`tactile`, `drafting`, `cyber`, `analog`, `ceramic`, `retro-1bit`), playing identically in live browser previews (`SFX` / `M`) and rendered AAC stereo MP4s.
+- **Interactive offline preview** — open any `.html` scene directly in a browser (no server required) for Play/Pause (`Space`), synchronized Web Audio SFX (`SFX` / `M`), single-frame stepping (`←`/`→`), scrubber bar, **live `Style` + `Palette` + `Shadow` switchers** (switching style live updates both visuals and acoustics!), `Frame` toggle, and PNG export.
+- **Zero-dependency renderer & QA gate** — Node 22+ built-in `WebSocket` talks directly to local Chrome/Chromium/Edge via CDP (macOS, Linux, Windows) and muxes synchronized 48kHz AAC stereo audio via `ffmpeg`; `qa_verify.py` validates video + audio codec, exact A/V duration sync, peak/RMS levels, loop seam (`MAE` & `max`), framing margin, camera steadiness (`0 px` jitter) on both light and dark styles, and exports a 5×4 contact sheet.
 
 ## Installation
 
@@ -95,11 +96,15 @@ node scripts/render.mjs examples/arcade.html               --out arcade-mac.mp4 
 node scripts/render.mjs examples/mineral-water-bottle.html --out bottle-riso.mp4 --style risograph
 node scripts/render.mjs examples/mineral-water-bottle.html --out bottle-clay.mp4 --style clay-minimal
 
-# 4. Remix style + palette + shadow + aspect ratio (e.g. 3:4 portrait)
+# 4. Remix style + palette + shadow + sound + aspect ratio (e.g. 3:4 portrait)
 node scripts/render.mjs examples/espresso.html \
   --out espresso-3x4.mp4 \
   --width 1080 --height 1440 \
-  --style monograph --palette cobalt-butter --shadow crosshatch
+  --style monograph --palette cobalt-butter --shadow crosshatch \
+  --sound-style tactile --alive-sfx brew --wav espresso-sfx.wav
+
+# Render silent MP4 (disable procedural SFX)
+node scripts/render.mjs examples/arcade.html --out arcade-silent.mp4 --style retro-mac --no-audio
 
 # 5. Automated QA gate + 5x4 contact sheet
 python3 scripts/qa_verify.py espresso-blueprint.mp4 --out-dir qa/ --prefix espresso

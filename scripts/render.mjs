@@ -39,6 +39,11 @@ function parseArgs(argv) {
     backdrop: null,
     noFrame: false,
     noGuides: false,
+    noAudio: false,
+    soundStyle: null,
+    aliveSfx: null,
+    audioVol: null,
+    wav: null,
     preview: false,
     chrome: process.env.CHROME_PATH || null,
     ffmpeg: process.env.FFMPEG || 'ffmpeg',
@@ -71,6 +76,11 @@ function parseArgs(argv) {
     else if (key === '--backdrop') args.backdrop = next();
     else if (key === '--no-frame') args.noFrame = true;
     else if (key === '--no-guides') args.noGuides = true;
+    else if (key === '--no-audio') args.noAudio = true;
+    else if (key === '--sound-style') args.soundStyle = next();
+    else if (key === '--alive-sfx') args.aliveSfx = next();
+    else if (key === '--audio-vol') args.audioVol = parseFloat(next());
+    else if (key === '--wav') args.wav = next();
     else if (key === '--preview') args.preview = true;
     else if (key === '--chrome') args.chrome = next();
     else if (key === '--ffmpeg') args.ffmpeg = next();
@@ -85,7 +95,7 @@ function parseArgs(argv) {
     args.crf = 20;
   }
   if (!args.input) { printHelp(); process.exit(1); }
-  if (!args.out && !args.stills && !args.sheet) {
+  if (!args.out && !args.stills && !args.sheet && !args.wav) {
     args.out = path.join(path.dirname(args.input), path.basename(args.input, '.html') + '.mp4');
   }
   return args;
@@ -111,6 +121,11 @@ function printHelp() {
   --backdrop <style>        Backdrop texture: dots, cad-grid, crosses, grain, mac-desktop, clean
   --no-frame                Hide editorial frame chrome (bare backdrop)
   --no-guides               Hide dashed explosion alignment guide lines
+  --no-audio                Render silent MP4 without synthesized procedural SFX
+  --sound-style <profile>   Acoustic style: auto (default), tactile, drafting, cyber, analog, ceramic, retro-1bit
+  --alive-sfx <theme>       Alive micro-story SFX: auto (default), fizz, brew, boombox, arcade, chime, mechanical, none
+  --audio-vol <0..1.5>      Master SFX volume multiplier (default: 1.0)
+  --wav <file.wav>          Also save uncompressed 48kHz stereo PCM WAV soundtrack
   --preview                 Fast 540x540 @ 30fps preview (~2s render)
   --chrome <path>           Path to Chrome/Chromium binary`);
 }
@@ -316,6 +331,9 @@ async function main() {
     if (args.backdrop) qs.set('backdrop', args.backdrop);
     if (args.noFrame) qs.set('frame', '0');
     if (args.noGuides) qs.set('guides', '0');
+    if (args.soundStyle) qs.set('soundStyle', args.soundStyle);
+    if (args.aliveSfx) qs.set('aliveSfx', args.aliveSfx);
+    if (args.audioVol != null && !Number.isNaN(args.audioVol)) qs.set('audioVol', String(args.audioVol));
 
     const url = `http://127.0.0.1:${port}/${relPath}?${qs.toString()}`;
     const loaded = new Promise(r => cdp.once('Page.loadEventFired', r));
@@ -380,8 +398,40 @@ async function main() {
       }
     }
 
-    // 2. Main MP4 export
+    // 1b. Procedural 48kHz stereo SFX synthesis (single source of truth with browser Web Audio!)
     let mp4Path = args.out ? path.resolve(args.out) : null;
+    let wavPath = null;
+    let tmpWavPath = null;
+    let audioInfo = null;
+    if ((mp4Path || args.wav) && !args.noAudio) {
+      const aRes = await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          if (!window.__ISO_RENDER__ || !window.__ISO_RENDER__.renderAudioWav) return null;
+          return JSON.stringify(window.__ISO_RENDER__.renderAudioWav({ sampleRate: 48000 }));
+        })()`,
+        returnByValue: true,
+      });
+      if (aRes.exceptionDetails) {
+        throw new Error(`Audio synthesis error: ${aRes.exceptionDetails.exception?.description || aRes.exceptionDetails.text}`);
+      }
+      if (aRes.result.value) {
+        const parsed = JSON.parse(aRes.result.value);
+        const wavBuf = Buffer.from(parsed.wavBase64, 'base64');
+        audioInfo = parsed;
+        if (args.wav) {
+          wavPath = path.resolve(args.wav);
+          fs.mkdirSync(path.dirname(wavPath), { recursive: true });
+          fs.writeFileSync(wavPath, wavBuf);
+          console.log(`Saved WAV: ${wavPath} (${(wavBuf.length / 1024).toFixed(0)} KB, ${parsed.audioStyle}/${parsed.aliveSfx}, peak ${parsed.peakDb} dBFS)`);
+        } else {
+          tmpWavPath = path.join(os.tmpdir(), `iso-sfx-${process.pid}-${Date.now()}.wav`);
+          fs.writeFileSync(tmpWavPath, wavBuf);
+          wavPath = tmpWavPath;
+        }
+      }
+    }
+
+    // 2. Main MP4 export (video + synchronized AAC stereo SFX)
     if (mp4Path) {
       fs.mkdirSync(path.dirname(mp4Path), { recursive: true });
       const t0 = Date.now();
@@ -390,20 +440,35 @@ async function main() {
       // Ensure even dimensions for yuv420p
       vfParts.push('pad=ceil(iw/2)*2:ceil(ih/2)*2');
 
-      const ff = spawn(args.ffmpeg, [
+      const ffArgs = [
         '-y', '-v', 'error',
         '-f', 'image2pipe',
         '-vcodec', 'png',
         '-r', String(args.fps),
         '-i', '-',
+      ];
+      if (wavPath) ffArgs.push('-i', wavPath);
+      ffArgs.push(
         '-vf', vfParts.join(','),
         '-c:v', 'libx264',
         '-preset', 'medium',
         '-crf', String(args.crf),
         '-pix_fmt', 'yuv420p',
-        '-movflags', '+faststart',
-        mp4Path,
-      ], { stdio: ['pipe', 'ignore', 'pipe'] });
+      );
+      if (wavPath) {
+        ffArgs.push(
+          '-map', '0:v:0',
+          '-map', '1:a:0',
+          '-c:a', 'aac',
+          '-b:a', '192k',
+          '-ar', '48000',
+          '-ac', '2',
+          '-shortest',
+        );
+      }
+      ffArgs.push('-movflags', '+faststart', mp4Path);
+
+      const ff = spawn(args.ffmpeg, ffArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
 
       let ffErr = '';
       ff.stderr.on('data', d => ffErr += d.toString());
@@ -424,7 +489,11 @@ async function main() {
       ff.stdin.end();
       await new Promise((res, rej) => ff.on('exit', c => c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}:\n${ffErr}`))));
       const sizeKB = (fs.statSync(mp4Path).size / 1024).toFixed(0);
-      console.log(`\nSaved MP4: ${mp4Path} (${sizeKB} KB, ${args.width}x${args.height} @ ${args.fps}fps, ${duration.toFixed(2)}s)`);
+      const audioTag = audioInfo ? `, SFX ${audioInfo.audioStyle}/${audioInfo.aliveSfx} (${audioInfo.peakDb} dBFS)` : ', silent';
+      console.log(`\nSaved MP4: ${mp4Path} (${sizeKB} KB, ${args.width}x${args.height} @ ${args.fps}fps, ${duration.toFixed(2)}s${audioTag})`);
+    }
+    if (tmpWavPath) {
+      try { fs.unlinkSync(tmpWavPath); } catch {}
     }
 
     // 3. Optional 5x4 contact sheet (from decoded MP4 if rendered, else directly captured)

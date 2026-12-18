@@ -96,20 +96,33 @@ node scripts/render.mjs scene.html --out preview.mp4 --preview
 # Final crisp 60fps MP4 (2x supersampled -> Lanczos 1080x1080) + 5x4 contact sheet + GIF
 node scripts/render.mjs scene.html --out final.mp4 --sheet qa_sheet.png --gif final.gif
 
-# Switch complete visual style preset, mix palette/shadow, or change aspect ratio
+# Switch complete visual style preset, mix palette/shadow/sound, or change aspect ratio
 node scripts/render.mjs scene.html --out bp.mp4 --style blueprint
 node scripts/render.mjs scene.html --out dark.mp4 --style cyber-terminal
 node scripts/render.mjs scene.html --out riso.mp4 --style risograph
 node scripts/render.mjs scene.html --out clay.mp4 --style clay-minimal
 node scripts/render.mjs scene.html --out mac.mp4 --style retro-mac
 node scripts/render.mjs scene.html --out xhs.mp4 --width 1080 --height 1440 --style monograph --palette cobalt-butter
+
+# Sound controls (48kHz stereo procedural SFX enabled by default on MP4 export)
+node scripts/render.mjs scene.html --out out.mp4 --sound-style cyber --alive-sfx boombox --audio-vol 1.0
+node scripts/render.mjs scene.html --out out.mp4 --wav soundtrack.wav   # also export lossless 48kHz WAV
+node scripts/render.mjs scene.html --out silent.mp4 --no-audio          # disable audio track
 ```
 
-### `scripts/qa_verify.py` (Automated QA gate)
+### `mount({ sound })` & Procedural SFX API
+- `sound: { alive, style, volume }` in `mount(config)`:
+  - `alive`: `'auto'` *(infers from title/style)* | `'fizz'` *(cap unseal + sparkling bubbles)* | `'brew'` *(toggle click + pump purr + steam + drips)* | `'boombox'` *(cassette clunk + antenna zip + beat-synced lo-fi pulse)* | `'arcade'` *(coin chime + 8-bit march + laser pews + joystick clicks)* | `'chime'` *(Nordic ceramic triad swell)* | `'mechanical'` *(precision switch + subtle standby pulse)* | `'none'`
+  - `style`: `'auto'` *(tracks active visual style)* | `'tactile'` *(monograph)* | `'drafting'` *(blueprint)* | `'cyber'` *(cyber-terminal)* | `'analog'` *(risograph)* | `'ceramic'` *(clay-minimal)* | `'retro-1bit'` *(retro-mac)*
+  - `volume`: master gain multiplier (`0.0–1.5`, default `1.0`; soft-limited at `-1.4 dBFS` ceiling).
+- Automatically extracts exact layer timings and lateral vectors from `scene.withLayer(...)` and `st.offset(...)`, wrapping tails circularly across `[0, duration)` for click-free looping.
+- Interactive preview HUD includes an `SFX` toggle (`M` hotkey) locked directly to `AudioContext.currentTime` with live re-synthesis on style switches.
+
+### `scripts/qa_verify.py` (Automated Video + Audio QA gate)
 ```bash
 python3 scripts/qa_verify.py final.mp4 --out-dir qa/ --prefix myobj
 ```
-Verifies H.264 `yuv420p`, seamless loop `MAE`, edge clipping margin, camera steadiness during `[2.35s, 5.90s]`, and alive-phase pixel delta; exports `myobj_sheet.png` (5×4) and 4 hero stills.
+Verifies H.264 `yuv420p`, seamless loop `MAE` & `max`, edge clipping margin, camera steadiness during `[2.35s, 5.90s]`, alive-phase pixel delta, and (when audio is present) AAC `48000Hz` stereo codec, A/V duration sync, and peak/RMS levels; exports `myobj_sheet.png` (5×4) and 4 hero stills.
 
 ### `scripts/package_standalone.py` (Single-file shareable HTML)
 ```bash

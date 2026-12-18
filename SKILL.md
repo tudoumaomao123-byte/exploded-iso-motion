@@ -9,12 +9,14 @@ description: >-
   keyboard, or vending machine. Renders true 30-degree isometric vector art with 10 curated
   palettes, custom backdrops & frame chrome, 4 shadow textures (halftone dots, crosshatch,
   1-bit dither, soft solid), dashed explosion alignment guide lines, staggered snap-and-settle
-  assembly, a lively active state, snappy reverse-stagger re-explosion, and dynamic auto-fit
-  camera framing. Delivers both a standalone interactive HTML5 preview (with live style/palette
-  switcher) and deterministic 1080x1080 @ 60fps MP4/GIF renders via zero-dependency Chrome CDP
-  + ffmpeg. Use when the user asks for an exploded-view animation, isometric assembly loop,
-  "put back together" motion, technical blueprint/risograph/retro/dark-mode diagram animation,
-  爆炸图动画, 等距拆解组装, 工业图纸/蓝图/赛博终端/孔版印刷动效, or 2.5D 物件拼装循环.
+  assembly, a lively active state, snappy reverse-stagger re-explosion, dynamic auto-fit
+  camera framing, and built-in zero-dependency 48kHz stereo procedural foley sound effects
+  (6 style-matched acoustic profiles + 6 scene alive soundscapes synced to the exact timeline).
+  Delivers both a standalone interactive HTML5 preview (with live style/palette/SFX switcher)
+  and deterministic 1080x1080 @ 60fps MP4/GIF renders via zero-dependency Chrome CDP + ffmpeg.
+  Use when the user asks for an exploded-view animation, isometric assembly loop, "put back
+  together" motion, technical blueprint/risograph/retro/dark-mode diagram animation, 爆炸图动画,
+  等距拆解组装, 工业图纸/蓝图/赛博终端/孔版印刷动效, 带音效拆解动画, or 2.5D 物件拼装循环.
 ---
 
 # Exploded Iso Motion
@@ -35,6 +37,7 @@ Every scene is style-agnostic (built with semantic tokens `accent1`, `accent2`, 
 | `retro-mac` | Classic 1984 Mac / Playdate 1-Bit | Stippled desktop + hard-shadowed pinstripe window bar | `2.3 px` pure black ink · 1-bit `dither` shadow · `grid` plinth | `playdate-ink` |
 
 - **10 built-in palettes** (mix freely with `--palette`): `sage-vermilion`, `cobalt-butter`, `sky-terracotta`, `oat-lavender`, `blueprint-ink`, `blueprint-cyan`, `obsidian-lime`, `riso-coral`, `clay-nordic`, `playdate-ink`.
+- **Built-in 48kHz stereo procedural SFX** (zero external audio files): automatically locks magnetic air-glides, ascending mechanical snap/thock detents, lateral rail brushes, spring-settle micro-ticks, confirmation latch, scene-specific `alive` foley (`fizz`, `brew`, `boombox`, `arcade`, `chime`, `mechanical`), and snappy reverse-stagger unlatch pops to every layer's exact timing—both live in the browser (`SFX` / `M`) and muxed as 192 kbps AAC stereo in rendered MP4s. Each of the 6 visual styles automatically selects its matching acoustic profile (`tactile`, `drafting`, `cyber`, `analog`, `ceramic`, `retro-1bit`).
 - **7.0 s seamless motion loop**: `0.55 s` exploded hold (with faint dashed alignment guide lines) → shadow fade-in + bottom-to-top staggered magnetic snap (`easeInCubic` glide + damped `5.2%` spring settle) with dynamic auto-fit camera framing → `2.50–5.98 s` active micro-story that cleanly powers back down → `~2×` faster reverse-stagger re-explosion returning to exact `t = 0.00 s`.
 
 ## Workflow
@@ -95,28 +98,31 @@ node "$SKILL/scripts/render.mjs" ./<slug>/scene.html \
   --out ./<slug>/final.mp4 \
   --sheet ./<slug>/qa_sheet.png
 
-# Optional style/format overrides:
+# Optional style/audio/format overrides:
 #   --style monograph | blueprint | cyber-terminal | risograph | clay-minimal | retro-mac
 #   --palette sage-vermilion | cobalt-butter | sky-terracotta | oat-lavender | blueprint-ink | blueprint-cyan | obsidian-lime | riso-coral | clay-nordic | playdate-ink
 #   --shadow dots | crosshatch | dither | solid
 #   --slab crosshair | grid | plain
 #   --frame-style monograph | cad | terminal | riso | mac | none
 #   --no-frame --no-guides
+#   --sound-style auto | tactile | drafting | cyber | analog | ceramic | retro-1bit
+#   --alive-sfx auto | fizz | brew | boombox | arcade | chime | mechanical | none
+#   --audio-vol 1.0 --wav ./<slug>/sfx.wav --no-audio
 #   --gif ./<slug>/final.gif
 #   --width 1080 --height 1440   # 3:4 portrait (e.g. XHS)
 
-# Automated loop/margin/steadiness QA check (Python 3 + numpy + ffprobe/ffmpeg)
+# Automated loop/margin/steadiness + audio QA check (Python 3 + numpy + ffprobe/ffmpeg)
 python3 "$SKILL/scripts/qa_verify.py" ./<slug>/final.mp4 --out-dir ./<slug>/qa/ --prefix verify
 
-# Bundle into a single offline shareable HTML (with interactive preview HUD; Python 3 stdlib)
+# Bundle into a single offline shareable HTML (with interactive preview HUD + live Web Audio SFX; Python 3 stdlib)
 python3 "$SKILL/scripts/package_standalone.py" ./<slug>/scene.html ./<slug>/standalone.html
 ```
 
-Inspect `qa/verify_sheet.png` (decoded from the final MP4) and confirm all 5 automated QA checks report `[PASS]` (`codec`, `loop_seam` with `MAE < 1.5` and `max < 25`, `framing_margin`, `hold_steadiness`, `alive_motion`) before delivering.
+Inspect `qa/verify_sheet.png` (decoded from the final MP4) and confirm all automated QA checks report `[PASS]` (`codec`, `loop_seam` with `MAE < 1.5` and `max < 25`, `framing_margin`, `hold_steadiness`, `alive_motion`, plus `audio_codec`, `audio_sync`, and `audio_level` when audio is enabled) before delivering.
 
 ## Delivering to the User
 
 Provide links/paths to:
-- The final rendered MP4 (and optional GIF / 3:4 variant), noting resolution, fps, duration, palette, and QA results.
-- The standalone interactive HTML file (mention `Space` to play/pause, `←/→` to step frames, scrubber bar, palette & shadow-style pickers, `Frame` toggle, and `PNG` snapshot export).
+- The final rendered MP4 (and optional GIF / 3:4 variant), noting resolution, fps, duration, style/palette, SFX profile, and QA results.
+- The standalone interactive HTML file (mention `Space` to play/pause, `M` / `SFX` button to toggle synchronized Web Audio foley, `←/→` to step frames, scrubber bar, live `Style`/`Palette`/`Shadow` switchers, `Frame` toggle, and `PNG` snapshot export).
 - A brief summary of the layers and active-state action, plus easy follow-up options (switch palette, toggle bare frame via `--no-frame`, change shadow style, adjust label text, or export 3:4 / GIF).

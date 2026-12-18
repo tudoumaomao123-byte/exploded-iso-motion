@@ -15,6 +15,16 @@ def probe(mp4):
     cmd = ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", mp4]
     data = json.loads(subprocess.check_output(cmd).decode())
     vs = [s for s in data["streams"] if s["codec_type"] == "video"][0]
+    aus = [s for s in data["streams"] if s["codec_type"] == "audio"]
+    au = None
+    if aus:
+        a = aus[0]
+        au = {
+            "codec": a["codec_name"],
+            "sample_rate": int(a.get("sample_rate") or 0),
+            "channels": int(a.get("channels") or 0),
+            "duration": float(a.get("duration") or data["format"]["duration"]),
+        }
     num, den = map(int, vs["r_frame_rate"].split("/"))
     return {
         "width": int(vs["width"]),
@@ -23,8 +33,9 @@ def probe(mp4):
         "pix_fmt": vs["pix_fmt"],
         "fps": num / den,
         "nb_frames": int(vs.get("nb_frames") or 0),
-        "duration": float(data["format"]["duration"]),
+        "duration": float(vs.get("duration") or data["format"]["duration"]),
         "size_kb": int(data["format"]["size"]) / 1024.0,
+        "audio": au,
     }
 
 def main():
@@ -122,6 +133,30 @@ def main():
     chk("framing_margin", len(clipped_frames) == 0, f"min_margin={min_margin_seen}px@{sw}px (clipped={len(clipped_frames)})")
     chk("hold_steadiness", hold_bot_jitter <= 1, f"slab_bottom_jitter={hold_bot_jitter}px in [2.35s, 5.90s]")
     chk("alive_motion", alive_diff > 10.0, f"max_pixel_delta={alive_diff:.1f} in [2.50s, 5.85s]")
+
+    # 6. Optional audio stream verification (when MP4 includes procedural SFX)
+    if meta["audio"]:
+        au = meta["audio"]
+        raw_a = subprocess.check_output([
+            "ffmpeg", "-v", "error", "-i", args.mp4,
+            "-vn", "-f", "f32le", "-ac", "2", "-ar", "48000", "-"
+        ])
+        samples = np.frombuffer(raw_a, dtype=np.float32)
+        if len(samples) > 0:
+            a_peak = float(np.max(np.abs(samples)))
+            a_rms = float(np.sqrt(np.mean(samples * samples)))
+            peak_db = 20.0 * np.log10(max(a_peak, 1e-6))
+            rms_db = 20.0 * np.log10(max(a_rms, 1e-6))
+        else:
+            peak_db, rms_db = -120.0, -120.0
+        a_diff = abs(au["duration"] - dur)
+        chk("audio_codec", au["codec"] == "aac" and au["sample_rate"] == 48000 and au["channels"] == 2,
+            f"{au['codec']} / {au['sample_rate']}Hz / {au['channels']}ch")
+        chk("audio_sync", a_diff < 0.12, f"audio={au['duration']:.3f}s vs video={dur:.3f}s (diff={a_diff:.3f}s)")
+        chk("audio_level", -42.0 < rms_db < -6.0 and peak_db <= -0.2,
+            f"peak={peak_db:.2f} dBFS | rms={rms_db:.2f} dBFS")
+    else:
+        checks.append(("audio", "INFO", "silent video (no audio stream)"))
 
     print(f"=== QA REPORT: {args.mp4} ===")
     print(f"  {meta['width']}x{meta['height']} @ {meta['fps']:.2f}fps | {n} frames | {dur:.3f}s | {meta['size_kb']:.0f} KB | bg~{bg_val:.0f}")

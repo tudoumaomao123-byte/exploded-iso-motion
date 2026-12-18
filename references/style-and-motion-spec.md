@@ -96,6 +96,13 @@ Calibrated automatically to the **assembled** `1080 × 1080` scale so line weigh
 | Re-Explode | `6.12 – 6.80` | **Reverse top-to-bottom stagger** (`~0.05–0.08 s` per layer), `0.46 s` `easeInOutCubic` — roughly 2× snappier; guides re-appear, shadow fades out |
 | End Hold | `6.80 – 7.00` | Exact exploded state identical to `t = 0.00 s` |
 
+### Procedural Foley & Acoustic Pairing
+Every timeline event maps directly to deterministic 48kHz stereo synthesis (identical in browser Web Audio and exported MP4 AAC audio):
+- **Assembly (`aStart .. hitT + bounceDur`)**: swept pink-noise air-glide → optional lateral rail-slide brush → ascending pentatonic physical body thock + bandpass detent click → delicate spring-settle micro-tick → subtle fifth-interval confirmation latch after the last layer seats.
+- **Active (`aliveInStart .. aliveOutEnd`)**: scene-specific procedural soundscape (`fizz`, `brew`, `boombox`, `arcade`, `chime`, `mechanical`) that resolves cleanly before re-explosion.
+- **Re-Explode (`rStart .. rStart + reExplodeDur`)**: top-to-bottom descending suction/magnetic pop-unlatch + upward lift whoosh with circular buffer wrap so `t = 7.00 s → 0.00 s` loops without clicks.
+- **6 Style Acoustic Profiles**: `monograph→tactile`, `blueprint→drafting`, `cyber-terminal→cyber`, `risograph→analog`, `clay-minimal→ceramic`, `retro-mac→retro-1bit`.
+
 ## 6. Object Design Playbook (Anatomy + Active Action)
 
 | Subject | Hidden Interior / Core | Explode Axes | Active Action (Power-On → Loop → Down) | Floor Props |

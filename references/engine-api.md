@@ -6,24 +6,26 @@ Include via classic `<script src="../templates/iso-engine.js"></script>` (works 
 
 ```js
 mount({
-  fig: 'FIG. 01',          // top-left figure code on editorial drafting frame
+  fig: 'FIG. 01',          // top-left figure code on editorial frame
   title: 'My Object',
   duration: 7.0,           // seconds (default 7.0)
   fps: 60,                 // default 60
-  palette: 'sage-vermilion', // sage-vermilion | cobalt-butter | sky-terracotta | oat-lavender | blueprint-ink
+  style: 'monograph',      // monograph | blueprint | cyber-terminal | risograph | clay-minimal | retro-mac
+  // Optional overrides (default inherited from chosen style preset):
+  palette: null,           // 10 built-ins: sage-vermilion, cobalt-butter, sky-terracotta, oat-lavender,
+                           // blueprint-ink, blueprint-cyan, obsidian-lime, riso-coral, clay-nordic, playdate-ink
   customPalette: null,     // optional custom palette object overriding palette
-  shadowStyle: 'dots',     // 'dots' (halftone) | 'crosshatch' | 'solid'
-  slabStyle: 'crosshair',  // 'crosshair' ('+' ticks + inset) | 'grid' | 'plain'
+  shadowStyle: null,       // 'dots' | 'crosshatch' | 'dither' | 'solid'
+  slabStyle: null,         // 'crosshair' | 'grid' | 'plain'
+  frameStyle: null,        // 'monograph' | 'cad' | 'terminal' | 'riso' | 'mac' | 'none'
+  backdropStyle: null,     // 'dots' | 'cad-grid' | 'crosses' | 'grain' | 'mac-desktop' | 'clean'
+  risoOffset: null,        // [oxPx, oyPx] 2-pass fill-vs-ink misregistration (e.g. [2.4, 1.8])
   showGuides: true,        // dashed explosion alignment guide lines while separated
-  frame: true,             // editorial drafting frame, corner ticks & live phase badge
-  paperDots: true,         // subtle 36px background paper dot grid (when frame=true)
-  specLeft: null,          // optional bottom-left footer override
-  specRight: null,         // optional bottom-right footer override (keep static for clean loops!)
-  strokePx: 2.15,          // primary structural ink width at assembled 1080x1080 scale
-  dotStepPx: 8.4,          // halftone dot spacing at assembled 1080x1080 scale
-  hatchStepPx: 9.6,        // crosshatch spacing at assembled 1080x1080 scale
-  assembledRect: { maxW: 650, maxH: 650, cx: 540, cy: 544 },
-  explodedRect:  { maxW: 760, maxH: 740, cx: 540, cy: 526 },
+  frame: true,             // toggle frame chrome on/off
+  strokePx: null,          // primary structural ink width at assembled 1080x1080 scale
+  dotStepPx: null,         // halftone / 1-bit dither spacing at assembled 1080x1080 scale
+  assembledRect: { maxW: 645, maxH: 645, cx: 540, cy: 546 },
+  explodedRect:  { maxW: 750, maxH: 730, cx: 540, cy: 528 },
   maxPunchRatio: 1.11,     // cap on live zoom-in overshoot vs assembled scale
   timeline: { ... },       // optional overrides: holdStart, shadowInStart/End, assembleStart/Span,
                            // fallDur, bounceDur, bounceAmp, aliveInStart/End, aliveOutStart/End,
@@ -94,9 +96,13 @@ node scripts/render.mjs scene.html --out preview.mp4 --preview
 # Final crisp 60fps MP4 (2x supersampled -> Lanczos 1080x1080) + 5x4 contact sheet + GIF
 node scripts/render.mjs scene.html --out final.mp4 --sheet qa_sheet.png --gif final.gif
 
-# Alternate palette, shadow style, bare backdrop, or aspect ratio (e.g. 3:4 portrait)
-node scripts/render.mjs scene.html --out xhs.mp4 --width 1080 --height 1440 --palette cobalt-butter
-node scripts/render.mjs scene.html --out bare.mp4 --no-frame --shadow crosshatch --palette blueprint-ink
+# Switch complete visual style preset, mix palette/shadow, or change aspect ratio
+node scripts/render.mjs scene.html --out bp.mp4 --style blueprint
+node scripts/render.mjs scene.html --out dark.mp4 --style cyber-terminal
+node scripts/render.mjs scene.html --out riso.mp4 --style risograph
+node scripts/render.mjs scene.html --out clay.mp4 --style clay-minimal
+node scripts/render.mjs scene.html --out mac.mp4 --style retro-mac
+node scripts/render.mjs scene.html --out xhs.mp4 --width 1080 --height 1440 --style monograph --palette cobalt-butter
 ```
 
 ### `scripts/qa_verify.py` (Automated QA gate)

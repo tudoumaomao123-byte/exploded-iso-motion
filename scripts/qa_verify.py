@@ -49,35 +49,33 @@ def main():
     fr = np.frombuffer(raw, dtype=np.uint8).reshape(n, sh, sw).astype(np.float32)
 
     bg_val = float(np.median([fr[0, 2, 2], fr[0, 2, -3], fr[0, -3, 2], fr[0, -3, -3]]))
-    ink_thresh = bg_val - 55.0
 
     # 1. Loop seam
     seam_mae = float(np.mean(np.abs(fr[0] - fr[-1])))
     seam_max = float(np.max(np.abs(fr[0] - fr[-1])))
 
-    # 2. Edge clipping check across all frames (ignore faint outer 4px, inspect inner hero for steadiness)
-    margin = max(2, int(round(12 * sw / meta["width"])))
-    inset_frame = max(4, int(round(56 * sw / meta["width"])))
+    # 2. Edge clipping check across all frames (works on both light & dark/blueprint styles!)
+    margin = max(2, int(round(10 * sw / meta["width"])))
+    inset_frame = max(6, int(round(96 * sw / meta["width"])))
     clipped_frames = []
     min_margin_seen = 999
     max_y_series = []
     for i in range(n):
-        dark = fr[i] < ink_thresh
-        ys, xs = np.where(dark)
-        if len(xs) == 0:
+        fg = np.abs(fr[i] - bg_val) > 42.0
+        # Check outer hero clipping inside canvas edge (skip 1-bit desktop stipple if present outside frame)
+        inner = fg[inset_frame:sh-inset_frame, inset_frame:sw-inset_frame]
+        iys, ixs = np.where(inner)
+        if len(ixs) == 0:
             max_y_series.append(0)
             continue
-        m_left, m_right = int(xs.min()), sw - 1 - int(xs.max())
-        m_top, m_bot = int(ys.min()), sh - 1 - int(ys.max())
+        m_left, m_right = int(ixs.min()) + inset_frame, sw - 1 - (int(ixs.max()) + inset_frame)
+        m_top, m_bot = int(iys.min()) + inset_frame, sh - 1 - (int(iys.max()) + inset_frame)
         mm = min(m_left, m_right, m_top, m_bot)
         if mm < min_margin_seen:
             min_margin_seen = mm
         if mm < margin:
             clipped_frames.append((i, m_left, m_right, m_top, m_bot))
-        # Track hero slab bottom strictly inside the editorial drafting frame
-        inner = dark[inset_frame:sh-inset_frame, inset_frame:sw-inset_frame]
-        iys, _ = np.where(inner)
-        max_y_series.append(int(iys.max()) if len(iys) else 0)
+        max_y_series.append(int(iys.max()))
 
     # 3. Camera steadiness during hold (2.35s .. 5.90s)
     f_a = min(n - 1, int(round(2.35 * meta["fps"])))

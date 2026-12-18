@@ -1,40 +1,41 @@
 ---
 name: exploded-iso-motion
 description: >-
-  Generate looping 60fps isometric 2.5D exploded-view assembly animations in a crisp
-  Industrial Monograph / Swiss Drafting style for any physical object, device, vehicle,
-  or miniature scene—such as an espresso machine, mineral water bottle, retro boombox,
-  arcade cabinet, camera, turntable, handheld console, keyboard, or vending machine.
-  Renders true 30-degree isometric line art with dual-weight tinted ink on warm drafting
-  paper (with an optional minimalist editorial print frame, corner registration ticks,
-  and live phase badge), stepped dual-band plinths with crosshair markers, world-space
-  isometric halftone dot-matrix cast shadows, dashed explosion alignment guide lines,
-  flat 3-tone shading across 5 curated original palettes (default Sage & Vermilion),
-  staggered snap-and-settle assembly, a lively active state, snappy reverse-stagger
-  re-explosion, and dynamic auto-fit camera framing. Delivers both a standalone
-  interactive HTML5 preview and deterministic 1080x1080 @ 60fps MP4/GIF renders via
-  zero-dependency Chrome CDP + ffmpeg. Use when the user asks for an exploded-view
-  animation, isometric assembly loop, "put back together" motion, technical diagram
-  animation, 爆炸图动画, 等距拆解组装, 工业图纸动效, or 2.5D 物件拼装循环.
+  Generate looping 60fps isometric 2.5D exploded-view assembly animations across 6 distinct
+  original visual styles (Industrial Monograph, CAD Cyanotype Blueprint, Dark Cyber Terminal,
+  Japanese 2-Pass Risograph Zine, Soft Nordic Clay Minimal, and Retro 1984 Mac / Playdate)
+  for any physical object, device, vehicle, or miniature scene—such as an espresso machine,
+  mineral water bottle, retro boombox, arcade cabinet, camera, turntable, handheld console,
+  keyboard, or vending machine. Renders true 30-degree isometric vector art with 10 curated
+  palettes, custom backdrops & frame chrome, 4 shadow textures (halftone dots, crosshatch,
+  1-bit dither, soft solid), dashed explosion alignment guide lines, staggered snap-and-settle
+  assembly, a lively active state, snappy reverse-stagger re-explosion, and dynamic auto-fit
+  camera framing. Delivers both a standalone interactive HTML5 preview (with live style/palette
+  switcher) and deterministic 1080x1080 @ 60fps MP4/GIF renders via zero-dependency Chrome CDP
+  + ffmpeg. Use when the user asks for an exploded-view animation, isometric assembly loop,
+  "put back together" motion, technical blueprint/risograph/retro/dark-mode diagram animation,
+  爆炸图动画, 等距拆解组装, 工业图纸/蓝图/赛博终端/孔版印刷动效, or 2.5D 物件拼装循环.
 ---
 
 # Exploded Iso Motion
 
 Create crisp, seamlessly looping **7.0-second, 60fps (`1080 × 1080`)** isometric 2.5D exploded-view assembly videos and interactive standalone HTML previews for any object—using the bundled zero-dependency Canvas 2D engine (`templates/iso-engine.js`) and headless Chrome CDP renderer (`scripts/render.mjs`).
 
-## Visual Identity (Industrial Monograph / Swiss Drafting)
+## 6 Complete Visual Style Presets (`style` / `--style`)
 
-- **Warm drafting backdrop & print frame**: warm cream paper with an ultra-subtle micro dot grid, framed by a quiet hairline perimeter rule with L-shaped corner registration ticks, `FIG. XX / TITLE`, a live status indicator dot (`EXPLODED` → `ASSEMBLING` → `ACTIVE` → `SEPARATING` → `EXPLODED`), and `ISO 30° · ORTHOGRAPHIC` / `60 FPS · 7.0S LOOP` micro-typography (toggleable via `frame: false` or `--no-frame`).
-- **Dual-weight tinted ink**: confident `2.15 px` deep slate/navy/cobalt structural outlines paired with crisp `~1.0 px` interior detail lines—never dead black on stark grey.
-- **Stepped architectural plinth**: dual-band beveled isometric base with a faint inset border, `+` crosshair registration ticks at tile intersections (`crosshair`, or `grid` / `plain`), and a subtle grounded shadow skirt.
-- **Halftone dot-matrix shadows & dashed guide axes**: world-space isometric halftone dots over a faint tinted wash (`dots`, or `crosshatch` / `solid`), plus faint dashed alignment guide lines with tiny anchor dots connecting separated parts back to their assembly seam (automatically shrinking away as parts land).
-- **Curated 2-accent palettes** (neutrals carry 65–80% of the mass; `accent1` owns 1–2 broad hero planes; `accent2` punctuates small tactile focal elements):
-  - `sage-vermilion` *(default)* — warm paper, deep slate ink, eucalyptus sage + signal vermilion
-  - `cobalt-butter` — warm paper, navy ink, butter yellow + Swiss cobalt
-  - `sky-terracotta` — cool chalk, slate ink, Nordic sky + warm terracotta
-  - `oat-lavender` — warm oat, charcoal ink, dusty lavender + warm ochre
-  - `blueprint-ink` — drafting cream, deep cobalt blueprint ink + cyanotype wash
-- **7.0 s seamless motion loop**: `0.55 s` exploded hold → shadow fade-in + bottom-to-top staggered magnetic snap (`easeInCubic` glide + damped `5.2%` spring settle) with dynamic auto-fit camera framing (`760×740` exploded → `650×650` centered hero) → `2.50–5.98 s` active micro-story that cleanly powers back down → `~2×` faster reverse-stagger re-explosion returning to exact `t = 0.00 s`.
+Every scene is style-agnostic (built with semantic tokens `accent1`, `accent2`, `charcoal`, `white`, `light`, `mid`, `dark`, `deep`) and renders cleanly in **6 distinct art directions**, each combining its own backdrop, frame chrome, ink weight, plinth surface, shadow texture, and palette (all mix-and-matchable):
+
+| Style Preset | Aesthetic | Backdrop & Frame | Ink & Shadow | Default Palette |
+|---|---|---|---|---|
+| `monograph` *(default)* | Swiss Industrial Monograph | Warm paper + micro dots + L-tick `FIG. XX` frame | `2.15 px` deep slate · halftone `dots` · `crosshair` plinth | `sage-vermilion` |
+| `blueprint` | Architectural CAD Cyanotype | Deep Prussian blue + mm grid + double-border CAD title block | `1.9 px` white-cyan ink · `crosshatch` · `grid` plinth | `blueprint-cyan` |
+| `cyber-terminal` | Dark Studio OLED / Instrument | Matte obsidian + radial glow + `+` crosses + `[ ]` telemetry HUD | `1.85 px` titanium silver · emerald `dots` · `crosshair` plinth | `obsidian-lime` |
+| `risograph` | Japanese 2-Pass Risograph Zine | Grained cream paper + double zine stamp border + **`(+2.4, +1.8)px` color misregistration** | `2.35 px` indigo ink · coarse cobalt `dots` · `grid` plinth | `riso-coral` |
+| `clay-minimal` | Soft Nordic Ceramic / Lineless-Lite | Serene bare gallery (`frame: false`) | `1.15 px` soft tonal hairlines · soft `solid` shadow · `plain` plinth | `clay-nordic` |
+| `retro-mac` | Classic 1984 Mac / Playdate 1-Bit | Stippled desktop + hard-shadowed pinstripe window bar | `2.3 px` pure black ink · 1-bit `dither` shadow · `grid` plinth | `playdate-ink` |
+
+- **10 built-in palettes** (mix freely with `--palette`): `sage-vermilion`, `cobalt-butter`, `sky-terracotta`, `oat-lavender`, `blueprint-ink`, `blueprint-cyan`, `obsidian-lime`, `riso-coral`, `clay-nordic`, `playdate-ink`.
+- **7.0 s seamless motion loop**: `0.55 s` exploded hold (with faint dashed alignment guide lines) → shadow fade-in + bottom-to-top staggered magnetic snap (`easeInCubic` glide + damped `5.2%` spring settle) with dynamic auto-fit camera framing → `2.50–5.98 s` active micro-story that cleanly powers back down → `~2×` faster reverse-stagger re-explosion returning to exact `t = 0.00 s`.
 
 ## Workflow
 
@@ -95,9 +96,11 @@ node "$SKILL/scripts/render.mjs" ./<slug>/scene.html \
   --sheet ./<slug>/qa_sheet.png
 
 # Optional style/format overrides:
-#   --palette cobalt-butter | sky-terracotta | oat-lavender | blueprint-ink
-#   --shadow dots | crosshatch | solid
+#   --style monograph | blueprint | cyber-terminal | risograph | clay-minimal | retro-mac
+#   --palette sage-vermilion | cobalt-butter | sky-terracotta | oat-lavender | blueprint-ink | blueprint-cyan | obsidian-lime | riso-coral | clay-nordic | playdate-ink
+#   --shadow dots | crosshatch | dither | solid
 #   --slab crosshair | grid | plain
+#   --frame-style monograph | cad | terminal | riso | mac | none
 #   --no-frame --no-guides
 #   --gif ./<slug>/final.gif
 #   --width 1080 --height 1440   # 3:4 portrait (e.g. XHS)

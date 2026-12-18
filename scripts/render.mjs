@@ -31,9 +31,12 @@ function parseArgs(argv) {
     duration: null,
     supersample: 2,
     crf: 15,
+    style: null,
     palette: null,
     shadow: null,
     slab: null,
+    frameStyle: null,
+    backdrop: null,
     noFrame: false,
     noGuides: false,
     preview: false,
@@ -60,9 +63,12 @@ function parseArgs(argv) {
     else if (key === '--duration') args.duration = parseFloat(next());
     else if (key === '--supersample' || key === '--ss') args.supersample = parseFloat(next());
     else if (key === '--crf') args.crf = parseInt(next(), 10);
+    else if (key === '--style') args.style = next();
     else if (key === '--palette') args.palette = next();
     else if (key === '--shadow') args.shadow = next();
     else if (key === '--slab') args.slab = next();
+    else if (key === '--frame-style') args.frameStyle = next();
+    else if (key === '--backdrop') args.backdrop = next();
     else if (key === '--no-frame') args.noFrame = true;
     else if (key === '--no-guides') args.noGuides = true;
     else if (key === '--preview') args.preview = true;
@@ -97,10 +103,13 @@ function printHelp() {
   --fps <n>                 Frame rate (default: 60)
   --duration <sec>          Override loop duration (default: scene duration, 7.0s)
   --supersample <n>         Canvas supersampling factor (default: 2 for crisp antialiased lines)
-  --palette <name>          Override palette (sage-vermilion, cobalt-butter, sky-terracotta, oat-lavender, blueprint-ink)
-  --shadow <style>          Shadow style: dots (default), crosshatch, solid
+  --style <preset>          Visual style preset: monograph (default), blueprint, cyber-terminal, risograph, clay-minimal, retro-mac
+  --palette <name>          Override palette (sage-vermilion, cobalt-butter, sky-terracotta, oat-lavender, blueprint-ink, blueprint-cyan, obsidian-lime, riso-coral, clay-nordic, playdate-ink)
+  --shadow <style>          Shadow style: dots (default), crosshatch, dither, solid
   --slab <style>            Plinth surface: crosshair (default), grid, plain
-  --no-frame                Hide editorial drafting frame & paper dots (bare backdrop)
+  --frame-style <style>     Frame chrome: monograph, cad, terminal, riso, mac, none
+  --backdrop <style>        Backdrop texture: dots, cad-grid, crosses, grain, mac-desktop, clean
+  --no-frame                Hide editorial frame chrome (bare backdrop)
   --no-guides               Hide dashed explosion alignment guide lines
   --preview                 Fast 540x540 @ 30fps preview (~2s render)
   --chrome <path>           Path to Chrome/Chromium binary`);
@@ -299,9 +308,12 @@ async function main() {
       fps: String(args.fps),
     });
     if (args.duration) qs.set('duration', String(args.duration));
+    if (args.style) qs.set('style', args.style);
     if (args.palette) qs.set('palette', args.palette);
     if (args.shadow) qs.set('shadow', args.shadow);
     if (args.slab) qs.set('slab', args.slab);
+    if (args.frameStyle) qs.set('frameStyle', args.frameStyle);
+    if (args.backdrop) qs.set('backdrop', args.backdrop);
     if (args.noFrame) qs.set('frame', '0');
     if (args.noGuides) qs.set('guides', '0');
 

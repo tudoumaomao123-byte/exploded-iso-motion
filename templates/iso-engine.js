@@ -141,12 +141,223 @@
       charcoal: { top: '#31528F', front: '#476CB0', right: '#254073' },
       dark:     { top: '#213D73', front: '#2E4E8C', right: '#172E59' },
       deep:     { top: '#152B54', front: '#1D3769', right: '#0F2040' },
-      accent1:  { top: '#C9DCFA', front: '#BBD2F7', right: '#8EAEE0' }, // cyanotype wash
-      accent2:  { top: '#1F4B99', front: '#1A4085', right: '#112C5E' }, // deep drafting ink
+      accent1:  { top: '#C9DCFA', front: '#BBD2F7', right: '#8EAEE0' },
+      accent2:  { top: '#1F4B99', front: '#1A4085', right: '#112C5E' },
       glow:     'rgba(232, 242, 255, 0.80)',
+    },
+    'blueprint-cyan': {
+      name: 'Cyanotype Blueprint',
+      dark: true,
+      bg: '#0E325E',
+      paperDot: 'rgba(218, 238, 255, 0.11)',
+      frameLine: 'rgba(218, 238, 255, 0.34)',
+      frameTick: 'rgba(237, 246, 255, 0.88)',
+      frameText: 'rgba(222, 240, 255, 0.78)',
+      ink: '#EDF6FF',
+      grid: 'rgba(218, 238, 255, 0.30)',
+      guide: 'rgba(218, 238, 255, 0.56)',
+      shadowTint: 'rgba(5, 22, 46, 0.36)',
+      shadowDot: 'rgba(170, 220, 255, 0.45)',
+      hatch: 'rgba(218, 238, 255, 0.44)',
+      slab:     { top: '#154278', front: '#103563', right: '#0B274C' },
+      slabLip:  { front: '#0C2A50', right: '#081F3D' },
+      white:    { top: '#1F5696', front: '#1A4A82', right: '#133A68' },
+      light:    { top: '#184980', front: '#133C6B', right: '#0F2F56' },
+      mid:      { top: '#2864A8', front: '#215490', right: '#173E6E' },
+      charcoal: { top: '#123866', front: '#18467D', right: '#0D2B50' },
+      dark:     { top: '#0B274B', front: '#10325E', right: '#081D3A' },
+      deep:     { top: '#071B36', front: '#0A2345', right: '#051429' },
+      accent1:  { top: '#2E8BC0', front: '#2679AB', right: '#1B5B85' }, // bright drafting cyan
+      accent2:  { top: '#E8A838', front: '#DB9A2B', right: '#A87118' }, // technical amber
+      glow:     'rgba(180, 230, 255, 0.62)',
+    },
+    'obsidian-lime': {
+      name: 'Obsidian & Emerald',
+      dark: true,
+      bg: '#11141B',
+      paperDot: 'rgba(210, 224, 248, 0.10)',
+      frameLine: 'rgba(210, 224, 248, 0.18)',
+      frameTick: 'rgba(228, 236, 247, 0.78)',
+      frameText: 'rgba(196, 208, 228, 0.72)',
+      ink: '#E4ECF7',
+      grid: 'rgba(210, 224, 248, 0.24)',
+      guide: 'rgba(130, 230, 180, 0.48)',
+      shadowTint: 'rgba(0, 0, 0, 0.42)',
+      shadowDot: 'rgba(84, 230, 168, 0.42)',
+      hatch: 'rgba(210, 224, 248, 0.30)',
+      slab:     { top: '#1B202B', front: '#141821', right: '#0F1219' },
+      slabLip:  { front: '#10141C', right: '#0A0D13' },
+      white:    { top: '#313A4D', front: '#283040', right: '#1E2432' },
+      light:    { top: '#262E3D', front: '#1F2633', right: '#171D28' },
+      mid:      { top: '#3E485E', front: '#343D50', right: '#272E3E' },
+      charcoal: { top: '#1F2533', front: '#273042', right: '#171C27' },
+      dark:     { top: '#161B25', front: '#1C222F', right: '#10141C' },
+      deep:     { top: '#0D1017', front: '#121620', right: '#080A0F' },
+      accent1:  { top: '#28B87E', front: '#21A46F', right: '#167B52' }, // cyber emerald
+      accent2:  { top: '#FF5E36', front: '#F05029', right: '#BD3717' }, // signal laser orange
+      glow:     'rgba(110, 255, 195, 0.46)',
+    },
+    'riso-coral': {
+      name: 'Riso Coral & Teal',
+      bg: '#FBF3E2',
+      paperDot: 'rgba(27, 40, 82, 0.06)',
+      frameLine: 'rgba(27, 40, 82, 0.30)',
+      frameTick: '#1B2852',
+      frameText: 'rgba(27, 40, 82, 0.76)',
+      ink: '#1B2852',
+      grid: 'rgba(27, 40, 82, 0.24)',
+      guide: 'rgba(42, 92, 210, 0.48)',
+      shadowTint: 'rgba(42, 92, 210, 0.075)',
+      shadowDot: 'rgba(42, 92, 210, 0.56)',
+      hatch: 'rgba(42, 92, 210, 0.44)',
+      slab:     { top: '#F3E7CC', front: '#E2D0AB', right: '#CEBA90' },
+      slabLip:  { front: '#D4BE94', right: '#BEA77B' },
+      white:    { top: '#FFFBF0', front: '#F8EFDC', right: '#E4D5B8' },
+      light:    { top: '#E8DEC8', front: '#D5C8AE', right: '#B5A689' },
+      mid:      { top: '#94A1BA', front: '#7D8BA8', right: '#5E6C8A' },
+      charcoal: { top: '#3B4B75', front: '#506496', right: '#2B385C' },
+      dark:     { top: '#263459', front: '#334473', right: '#1C2745' },
+      deep:     { top: '#192442', front: '#223057', right: '#121A33' },
+      accent1:  { top: '#69C9BC', front: '#5BBFB1', right: '#3A998C' }, // riso mint-teal
+      accent2:  { top: '#FF5B52', front: '#F24D44', right: '#C4322B' }, // riso fluo coral
+      glow:     'rgba(255, 245, 210, 0.80)',
+    },
+    'clay-nordic': {
+      name: 'Nordic Clay',
+      bg: '#F5F2EC',
+      paperDot: 'rgba(90, 84, 76, 0.04)',
+      frameLine: 'rgba(90, 84, 76, 0.14)',
+      frameTick: 'rgba(90, 84, 76, 0.42)',
+      frameText: 'rgba(90, 84, 76, 0.60)',
+      ink: '#746C63',
+      grid: 'rgba(90, 84, 76, 0.18)',
+      guide: 'rgba(90, 84, 76, 0.28)',
+      shadowTint: 'rgba(72, 62, 52, 0.10)',
+      shadowDot: 'rgba(90, 84, 76, 0.34)',
+      hatch: 'rgba(90, 84, 76, 0.28)',
+      slab:     { top: '#ECE8DF', front: '#DCD6CB', right: '#CCC5B8' },
+      slabLip:  { front: '#D2CBC0', right: '#C0B8AA' },
+      white:    { top: '#FAF8F4', front: '#F2EFE8', right: '#E0DBD1' },
+      light:    { top: '#E2DDD4', front: '#CFC9BE', right: '#B5AEA2' },
+      mid:      { top: '#ABA49A', front: '#968F85', right: '#7D766D' },
+      charcoal: { top: '#625C55', front: '#7A736A', right: '#514C46' },
+      dark:     { top: '#4A453F', front: '#59534C', right: '#3D3833' },
+      deep:     { top: '#36322E', front: '#423D38', right: '#2B2824' },
+      accent1:  { top: '#A3BDD4', front: '#94B1CA', right: '#7290AC' }, // glacier ceramic
+      accent2:  { top: '#E39370', front: '#D98662', right: '#B36646' }, // soft clay terracotta
+      glow:     'rgba(255, 252, 246, 0.80)',
+    },
+    'playdate-ink': {
+      name: '1-Bit Playdate',
+      bg: '#E8E5DA',
+      windowBg: '#F8F6EE',
+      paperDot: 'rgba(17, 17, 17, 0.14)',
+      frameLine: '#111111',
+      frameTick: '#111111',
+      frameText: '#111111',
+      ink: '#111111',
+      grid: 'rgba(17, 17, 17, 0.24)',
+      guide: 'rgba(17, 17, 17, 0.44)',
+      shadowTint: 'rgba(17, 17, 17, 0.08)',
+      shadowDot: '#111111',
+      hatch: 'rgba(17, 17, 17, 0.55)',
+      slab:     { top: '#EEECE3', front: '#D6D3C7', right: '#BFBBB0' },
+      slabLip:  { front: '#C6C3B7', right: '#AFA99D' },
+      white:    { top: '#FFFFFF', front: '#F3F1E8', right: '#D9D6CA' },
+      light:    { top: '#E2DFD4', front: '#C9C5B8', right: '#A6A295' },
+      mid:      { top: '#9E9B90', front: '#858278', right: '#69665E' },
+      charcoal: { top: '#454545', front: '#616161', right: '#333333' },
+      dark:     { top: '#2B2B2B', front: '#3B3B3B', right: '#1E1E1E' },
+      deep:     { top: '#1A1A1A', front: '#242424', right: '#111111' },
+      accent1:  { top: '#FFC933', front: '#F5BD22', right: '#C9960E' }, // playdate crank yellow
+      accent2:  { top: '#FF5429', front: '#F0451B', right: '#BD2E0C' }, // retro vermilion
+      glow:     'rgba(255, 250, 224, 0.85)',
     },
   };
   const DEFAULT_PALETTE = 'sage-vermilion';
+
+  // ---------- 6 Complete Visual Style Presets ----------
+  const STYLES = {
+    monograph: {
+      name: 'Monograph',
+      palette: 'sage-vermilion',
+      frameStyle: 'monograph',
+      backdropStyle: 'dots',
+      shadowStyle: 'dots',
+      slabStyle: 'crosshair',
+      strokePx: 2.15,
+      dotStepPx: 8.4,
+      risoOffset: [0, 0],
+      showGuides: true,
+      frame: true,
+    },
+    blueprint: {
+      name: 'CAD Blueprint',
+      palette: 'blueprint-cyan',
+      frameStyle: 'cad',
+      backdropStyle: 'cad-grid',
+      shadowStyle: 'crosshatch',
+      slabStyle: 'grid',
+      strokePx: 1.9,
+      dotStepPx: 8.4,
+      risoOffset: [0, 0],
+      showGuides: true,
+      frame: true,
+    },
+    'cyber-terminal': {
+      name: 'Cyber Terminal',
+      palette: 'obsidian-lime',
+      frameStyle: 'terminal',
+      backdropStyle: 'crosses',
+      shadowStyle: 'dots',
+      slabStyle: 'crosshair',
+      strokePx: 1.85,
+      dotStepPx: 8.0,
+      risoOffset: [0, 0],
+      showGuides: true,
+      frame: true,
+    },
+    risograph: {
+      name: 'Risograph Zine',
+      palette: 'riso-coral',
+      frameStyle: 'riso',
+      backdropStyle: 'grain',
+      shadowStyle: 'dots',
+      slabStyle: 'grid',
+      strokePx: 2.35,
+      dotStepPx: 7.2,
+      risoOffset: [2.4, 1.8],
+      showGuides: true,
+      frame: true,
+    },
+    'clay-minimal': {
+      name: 'Clay Minimal',
+      palette: 'clay-nordic',
+      frameStyle: 'none',
+      backdropStyle: 'clean',
+      shadowStyle: 'solid',
+      slabStyle: 'plain',
+      strokePx: 1.15,
+      dotStepPx: 8.4,
+      risoOffset: [0, 0],
+      showGuides: true,
+      frame: false,
+    },
+    'retro-mac': {
+      name: 'Retro Mac 84',
+      palette: 'playdate-ink',
+      frameStyle: 'mac',
+      backdropStyle: 'mac-desktop',
+      shadowStyle: 'dither',
+      slabStyle: 'grid',
+      strokePx: 2.3,
+      dotStepPx: 6.4,
+      risoOffset: [0, 0],
+      showGuides: true,
+      frame: true,
+    },
+  };
+  const DEFAULT_STYLE = 'monograph';
 
   // ---------- Math & Easing ----------
   function clamp(v, a = 0, b = 1) { return v < a ? a : v > b ? b : v; }
@@ -339,7 +550,7 @@
       else if (t >= settleEnd && t < aliveInStart) phase = 'Assembled';
       else if (t >= aliveInStart && t < aliveInEnd) phase = 'Power On';
       else if (t >= aliveInEnd && t < aliveOutStart) phase = 'Alive';
-      else if (t >= aliveOutStart && t < aliveOutEnd) phase = 'Power Down';
+      else if (t >= aliveOutStart && t < reExplodeStart) phase = 'Power Down';
       else if (t >= reExplodeStart && t < reExplodeStart + reExplodeSpan + reExplodeDur) phase = 'Exploding';
       else if (t >= holdStart && t < shadowInStart) phase = 'Exploded';
 
@@ -719,6 +930,9 @@
           const p = (px, py, pz) => iso(px, py, pz);
           const drawFace = (pts, fill, faceName) => {
             if (hideFaces[faceName]) return;
+            const hasRiso = u.risoX || u.risoY;
+            ctx.save();
+            if (hasRiso) ctx.translate(u.risoX, u.risoY);
             ctx.beginPath();
             ctx.moveTo(pts[0][0], pts[0][1]);
             for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -733,6 +947,7 @@
                 faceName === 'top' ? dy : dz, u);
               ctx.restore();
             }
+            ctx.restore();
             if (stroke) {
               ctx.beginPath();
               ctx.moveTo(pts[0][0], pts[0][1]);
@@ -782,12 +997,20 @@
         draw: (ctx, u) => {
           const p = (px, py, pz) => iso(px, py, pz);
           const poly = (pts, fill) => {
+            const hasRiso = u.risoX || u.risoY;
+            ctx.save();
+            if (hasRiso) ctx.translate(u.risoX, u.risoY);
             ctx.beginPath();
             ctx.moveTo(pts[0][0], pts[0][1]);
             for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
             ctx.closePath();
             ctx.fillStyle = fill;
             ctx.fill();
+            ctx.restore();
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+            ctx.closePath();
             ctx.strokeStyle = opts.strokeColor || this.pal.ink;
             ctx.lineWidth = u.ink * lwMul;
             ctx.stroke();
@@ -937,13 +1160,14 @@
             const dotB = (midB[0] - c0[0]) * ax + (midB[1] - c0[1]) * ay;
             const backArc = dotA < dotB ? arcA : arcB;
 
-            ctx.beginPath();
-            ctx.moveTo(p1[backArc[0]][0], p1[backArc[0]][1]);
-            for (const idx of backArc) ctx.lineTo(p0[idx][0], p0[idx][1]);
-            for (let k = backArc.length - 1; k >= 0; k--) ctx.lineTo(p1[backArc[k]][0], p1[backArc[k]][1]);
-            ctx.closePath();
             if (fillAlpha > 0) {
               ctx.save();
+              if (u.risoX || u.risoY) ctx.translate(u.risoX, u.risoY);
+              ctx.beginPath();
+              ctx.moveTo(p1[backArc[0]][0], p1[backArc[0]][1]);
+              for (const idx of backArc) ctx.lineTo(p0[idx][0], p0[idx][1]);
+              for (let k = backArc.length - 1; k >= 0; k--) ctx.lineTo(p1[backArc[k]][0], p1[backArc[k]][1]);
+              ctx.closePath();
               ctx.globalAlpha *= fillAlpha;
               ctx.fillStyle = sideColor;
               ctx.fill();
@@ -1062,6 +1286,16 @@
             }
             if (capAlpha > 0) {
               ctx.save();
+              if (u.risoX || u.risoY) ctx.translate(u.risoX, u.risoY);
+              ctx.beginPath();
+              ctx.moveTo(p1[0][0], p1[0][1]);
+              for (let i = 1; i < segs; i++) ctx.lineTo(p1[i][0], p1[i][1]);
+              ctx.closePath();
+              if (pin) {
+                ctx.moveTo(pin[0][0], pin[0][1]);
+                for (let i = 1; i < segs; i++) ctx.lineTo(pin[i][0], pin[i][1]);
+                ctx.closePath();
+              }
               ctx.globalAlpha *= capAlpha;
               ctx.fillStyle = capColor;
               ctx.fill(pin ? 'evenodd' : 'nonzero');
@@ -1150,12 +1384,13 @@
         bias: opts.bias,
         draw: (ctx, u) => {
           // Fill outer silhouette (excluding top cap if hollow/translucent via evenodd or simple fill)
-          ctx.beginPath();
-          ctx.moveTo(hull[0][0], hull[0][1]);
-          for (let i = 1; i < hull.length; i++) ctx.lineTo(hull[i][0], hull[i][1]);
-          ctx.closePath();
           if (fillAlpha > 0) {
             ctx.save();
+            if (u.risoX || u.risoY) ctx.translate(u.risoX, u.risoY);
+            ctx.beginPath();
+            ctx.moveTo(hull[0][0], hull[0][1]);
+            for (let i = 1; i < hull.length; i++) ctx.lineTo(hull[i][0], hull[i][1]);
+            ctx.closePath();
             ctx.globalAlpha *= fillAlpha;
             ctx.fillStyle = sideColor;
             ctx.fill();
@@ -1238,6 +1473,16 @@
             }
             if (capAlpha > 0) {
               ctx.save();
+              if (u.risoX || u.risoY) ctx.translate(u.risoX, u.risoY);
+              ctx.beginPath();
+              ctx.moveTo(p1[0][0], p1[0][1]);
+              for (let i = 1; i < segs; i++) ctx.lineTo(p1[i][0], p1[i][1]);
+              ctx.closePath();
+              if (pin) {
+                ctx.moveTo(pin[0][0], pin[0][1]);
+                for (let i = 1; i < segs; i++) ctx.lineTo(pin[i][0], pin[i][1]);
+                ctx.closePath();
+              }
               ctx.globalAlpha *= capAlpha;
               ctx.fillStyle = capColor;
               ctx.fill(pin ? 'evenodd' : 'nonzero');
@@ -1607,12 +1852,31 @@
           }
           ctx.clip();
 
-          // Fill shadow polygon union according to shadowStyle ('dots' default risograph halftone!)
+          // Fill shadow polygon union according to shadowStyle ('dots' | 'crosshatch' | 'dither' | 'solid')
           ctx.globalAlpha = masterAlpha;
           if (this.shadowStyle === 'solid') {
             ctx.fillStyle = this.pal.shadowTint || 'rgba(0,0,0,0.08)';
             ctx.globalAlpha = masterAlpha * 1.9;
             ctx.fillRect(-1e4, -1e4, 2e4, 2e4);
+          } else if (this.shadowStyle === 'dither') {
+            // Crisp 1-bit isometric checkerboard dither (Retro Mac 84 / Playdate style)
+            const dStep = u.dotStep;
+            const sz = dStep * 0.44;
+            const iMin = Math.floor(minX / dStep), iMax = Math.ceil(maxX / dStep);
+            const jMin = Math.floor(minY / dStep), jMax = Math.ceil(maxY / dStep);
+            ctx.fillStyle = this.pal.shadowDot || '#111111';
+            ctx.globalAlpha = masterAlpha * 0.72;
+            ctx.beginPath();
+            for (let ix = iMin; ix <= iMax; ix++) {
+              for (let iy = jMin; iy <= jMax; iy++) {
+                if (((ix + iy) & 1) !== 0) continue;
+                const wx = ix * dStep, wy = iy * dStep;
+                const a = iso(wx, wy, 0), b = iso(wx + sz, wy, 0);
+                const c = iso(wx + sz, wy + sz, 0), d = iso(wx, wy + sz, 0);
+                ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+              }
+            }
+            ctx.fill();
           } else if (this.shadowStyle === 'crosshatch') {
             const step = u.hatchStep * 1.15;
             const xStart = Math.floor(minX / step) * step;
@@ -1636,7 +1900,7 @@
             ctx.fillStyle = this.pal.shadowTint || 'rgba(27,36,56,0.065)';
             ctx.fillRect(-1e4, -1e4, 2e4, 2e4);
             const dStep = u.dotStep;
-            const dotR = u.px * 1.35;
+            const dotR = u.px * (u.dotR ?? 1.35);
             const xStart = Math.floor(minX / dStep) * dStep;
             const yStart = Math.floor(minY / dStep) * dStep;
             ctx.fillStyle = this.pal.shadowDot || 'rgba(27,36,56,0.45)';
@@ -1771,89 +2035,169 @@
     };
   }
 
-  // ---------- Editorial Drafting Backdrop & Poster Frame ----------
-  function drawDraftingBackdrop(ctx, viewW, viewH, outScale, pal, opts) {
-    // 1. Warm drafting paper fill
-    ctx.fillStyle = pal.bg;
-    ctx.fillRect(0, 0, viewW, viewH);
+  // ---------- Deterministic Paper Grain Pattern (for Risograph Zine) ----------
+  let _grainPattern = null;
+  function getGrainPattern(ctx) {
+    if (_grainPattern) return _grainPattern;
+    const sz = 128;
+    const tile = document.createElement('canvas');
+    tile.width = sz; tile.height = sz;
+    const g = tile.getContext('2d');
+    const img = g.createImageData(sz, sz);
+    let seed = 0x517cc1b7;
+    const rand = () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = rand() > 0.5 ? 28 : 245;
+      img.data[i] = v; img.data[i + 1] = v - 4; img.data[i + 2] = v - 12;
+      img.data[i + 3] = Math.round(rand() * 14);
+    }
+    g.putImageData(img, 0, 0);
+    _grainPattern = ctx.createPattern(tile, 'repeat');
+    return _grainPattern;
+  }
 
-    // 2. Ultra-subtle isometric/orthogonal micro dot grid across paper
-    if (opts.paperDots !== false) {
+  // ---------- Style Backdrops & Frames (6 Distinct Art Directions) ----------
+  let _backdropCache = { key: null, canvas: null };
+  function drawDraftingBackdrop(ctx, viewW, viewH, outScale, pal, opts) {
+    const bStyle = opts.backdropStyle || 'dots';
+    if (bStyle === 'clean') {
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, viewW, viewH);
+      return;
+    }
+
+    const showFrame = opts.showFrame !== false;
+    const paperDots = opts.paperDots !== false;
+    const cacheKey = `${viewW}x${viewH}|${outScale.toFixed(3)}|${bStyle}|${pal.bg}|${pal.paperDot||''}|${pal.frameLine||''}|${pal.ink||''}|${pal.windowBg||''}|${showFrame}|${paperDots}`;
+    if (_backdropCache.key === cacheKey && _backdropCache.canvas) {
+      ctx.drawImage(_backdropCache.canvas, 0, 0);
+      return;
+    }
+
+    const off = _backdropCache.canvas || document.createElement('canvas');
+    if (off.width !== viewW || off.height !== viewH) {
+      off.width = viewW;
+      off.height = viewH;
+    }
+    const bc = off.getContext('2d');
+    bc.fillStyle = pal.bg;
+    bc.fillRect(0, 0, viewW, viewH);
+
+    if (bStyle === 'cad-grid') {
+      // Classic engineering millimeter grid (minor 18px + major 72px)
+      const minor = 18 * outScale;
+      const major = 72 * outScale;
+      if (minor >= 6) {
+        bc.save();
+        bc.strokeStyle = pal.paperDot || 'rgba(218,238,255,0.11)';
+        bc.lineWidth = Math.max(0.6, 0.8 * outScale);
+        bc.beginPath();
+        for (let x = (viewW % minor) * 0.5; x <= viewW; x += minor) { bc.moveTo(x, 0); bc.lineTo(x, viewH); }
+        for (let y = (viewH % minor) * 0.5; y <= viewH; y += minor) { bc.moveTo(0, y); bc.lineTo(viewW, y); }
+        bc.stroke();
+        bc.strokeStyle = pal.frameLine || 'rgba(218,238,255,0.22)';
+        bc.globalAlpha = 0.55;
+        bc.lineWidth = Math.max(0.8, 1.0 * outScale);
+        bc.beginPath();
+        for (let x = (viewW % major) * 0.5; x <= viewW; x += major) { bc.moveTo(x, 0); bc.lineTo(x, viewH); }
+        for (let y = (viewH % major) * 0.5; y <= viewH; y += major) { bc.moveTo(0, y); bc.lineTo(viewW, y); }
+        bc.stroke();
+        bc.restore();
+      }
+    } else if (bStyle === 'crosses') {
+      // Dark OLED soft center radial lift + faint tactical '+' cross grid
+      const rad = bc.createRadialGradient(viewW * 0.5, viewH * 0.48, 20 * outScale, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.65);
+      rad.addColorStop(0, 'rgba(52, 72, 110, 0.16)');
+      rad.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+      bc.fillStyle = rad;
+      bc.fillRect(0, 0, viewW, viewH);
+      const step = 54 * outScale;
+      const arm = 3.2 * outScale;
+      bc.save();
+      bc.strokeStyle = pal.paperDot || 'rgba(210,224,248,0.10)';
+      bc.lineWidth = Math.max(0.8, 1.0 * outScale);
+      bc.beginPath();
+      for (let y = (viewH % step) * 0.5; y <= viewH; y += step) {
+        for (let x = (viewW % step) * 0.5; x <= viewW; x += step) {
+          bc.moveTo(x - arm, y); bc.lineTo(x + arm, y);
+          bc.moveTo(x, y - arm); bc.lineTo(x, y + arm);
+        }
+      }
+      bc.stroke();
+      bc.restore();
+    } else if (bStyle === 'grain') {
+      // Tactile deterministic risograph paper grain
+      const pat = getGrainPattern(bc);
+      if (pat) {
+        bc.save();
+        bc.fillStyle = pat;
+        bc.fillRect(0, 0, viewW, viewH);
+        bc.restore();
+      }
+    } else if (bStyle === 'mac-desktop') {
+      // Classic 1984 1-bit stippled desktop wallpaper (cached tile pattern) + crisp window fill inside
+      const step = Math.max(3, Math.round(4 * outScale));
+      const dotSz = Math.max(1, Math.round(outScale));
+      const tile = document.createElement('canvas');
+      tile.width = step;
+      tile.height = step * 2;
+      const tc = tile.getContext('2d');
+      tc.fillStyle = pal.paperDot || 'rgba(17,17,17,0.14)';
+      tc.fillRect(0, 0, dotSz, dotSz);
+      tc.fillRect(Math.floor(step / 2), step, dotSz, dotSz);
+      bc.save();
+      const pat = bc.createPattern(tile, 'repeat');
+      if (pat) {
+        bc.fillStyle = pat;
+        bc.fillRect(0, 0, viewW, viewH);
+      }
+      if (showFrame) {
+        const pad = Math.round(36 * outScale);
+        const w = viewW - pad * 2, h = viewH - pad * 2;
+        const sh = Math.round(5 * outScale);
+        // Classic Mac hard 1-bit window drop shadow
+        bc.fillStyle = pal.ink;
+        bc.fillRect(pad + sh, pad + sh, w, h);
+        // Crisp window canvas fill
+        bc.fillStyle = pal.windowBg || '#F8F6EE';
+        bc.fillRect(pad, pad, w, h);
+      }
+      bc.restore();
+    } else if (paperDots) {
+      // Default 'dots': ultra-subtle 36px drafting micro dot grid
       const step = 36 * outScale;
       if (step >= 10) {
         const r = Math.max(0.75, 1.05 * outScale);
         const startX = ((viewW % step) * 0.5);
         const startY = ((viewH % step) * 0.5);
-        ctx.fillStyle = pal.paperDot || 'rgba(0,0,0,0.05)';
-        ctx.beginPath();
+        bc.fillStyle = pal.paperDot || 'rgba(0,0,0,0.05)';
+        bc.beginPath();
         for (let y = startY; y <= viewH; y += step) {
           for (let x = startX; x <= viewW; x += step) {
-            ctx.moveTo(x + r, y);
-            ctx.arc(x, y, r, 0, Math.PI * 2);
+            bc.moveTo(x + r, y);
+            bc.arc(x, y, r, 0, Math.PI * 2);
           }
         }
-        ctx.fill();
+        bc.fill();
       }
     }
+
+    _backdropCache = { key: cacheKey, canvas: off };
+    ctx.drawImage(off, 0, 0);
   }
 
   function drawEditorialFrame(ctx, viewW, viewH, outScale, pal, state, opts) {
-    const pad = Math.round(40 * outScale);
-    const x0 = pad, y0 = pad, x1 = viewW - pad, y1 = viewH - pad;
-    const tick = 12 * outScale;
-    const fontSize = Math.max(9, Math.round(12.5 * outScale));
+    const fStyle = opts.frameStyle || 'monograph';
+    if (fStyle === 'none') return;
+
     const mono = '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
-
-    ctx.save();
-    // Hairline perimeter drafting rule
-    ctx.strokeStyle = pal.frameLine || 'rgba(0,0,0,0.16)';
-    ctx.lineWidth = Math.max(0.8, 1.1 * outScale);
-    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-
-    // Crisp L-shaped registration ticks on all 4 corners
-    ctx.strokeStyle = pal.frameTick || 'rgba(0,0,0,0.48)';
-    ctx.lineWidth = Math.max(1.1, 1.8 * outScale);
-    ctx.lineCap = 'square';
-    ctx.beginPath();
-    // TL
-    ctx.moveTo(x0, y0 + tick); ctx.lineTo(x0, y0); ctx.lineTo(x0 + tick, y0);
-    // TR
-    ctx.moveTo(x1 - tick, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + tick);
-    // BL
-    ctx.moveTo(x0, y1 - tick); ctx.lineTo(x0, y1); ctx.lineTo(x0 + tick, y1);
-    // BR
-    ctx.moveTo(x1 - tick, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - tick);
-    ctx.stroke();
-
-    // Subtle mid-edge tiny center ticks
-    const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5, mt = 5 * outScale;
-    ctx.lineWidth = Math.max(0.8, 1.1 * outScale);
-    ctx.beginPath();
-    ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + mt);
-    ctx.moveTo(mx, y1); ctx.lineTo(mx, y1 - mt);
-    ctx.moveTo(x0, my); ctx.lineTo(x0 + mt, my);
-    ctx.moveTo(x1, my); ctx.lineTo(x1 - mt, my);
-    ctx.stroke();
-
-    // Micro monospace typography inside top & bottom quiet strips
-    const txPad = 18 * outScale;
-    const topY = y0 + 22 * outScale;
-    const botY = y1 - 20 * outScale;
-    ctx.font = `600 ${fontSize}px ${mono}`;
-    ctx.textBaseline = 'middle';
-
-    // Top-left: FIG. 01 — TITLE
     const figLabel = (opts.fig || 'FIG. 01').toUpperCase();
     const titleLabel = (opts.title || 'EXPLODED VIEW').toUpperCase();
-    ctx.textAlign = 'left';
-    ctx.fillStyle = pal.frameTick;
-    ctx.fillText(figLabel, x0 + txPad, topY);
-    const figW = ctx.measureText(figLabel + '  ').width;
-    ctx.fillStyle = pal.frameText;
-    ctx.font = `500 ${fontSize}px ${mono}`;
-    ctx.fillText(`/  ${titleLabel}`, x0 + txPad + figW, topY);
-
-    // Top-right: live phase indicator dot + crisp phase label (seamless: EXPLODED at both t=0 and t=duration)
     const phaseMap = {
       'Exploded': 'EXPLODED',
       'Assembling': 'ASSEMBLING',
@@ -1864,6 +2208,290 @@
       'Exploding': 'SEPARATING',
     };
     const pText = phaseMap[state.phase] || state.phase.toUpperCase();
+    const isActive = state.alive > 0.15;
+    const isMoving = state.phase === 'Assembling' || state.phase === 'Exploding';
+    const dotCol = isActive ? pal.accent2.top : isMoving ? pal.accent1.top : pal.frameTick;
+
+    ctx.save();
+
+    if (fStyle === 'cad') {
+      // Classic Architectural CAD Double-Border + Bottom-Right Title Block
+      const pOut = Math.round(28 * outScale);
+      const pIn = Math.round(36 * outScale);
+      const x0 = pIn, y0 = pIn, x1 = viewW - pIn, y1 = viewH - pIn;
+      ctx.strokeStyle = pal.frameLine;
+      ctx.lineWidth = Math.max(0.8, 1.1 * outScale);
+      ctx.strokeRect(pOut, pOut, viewW - pOut * 2, viewH - pOut * 2);
+      ctx.strokeStyle = pal.frameTick;
+      ctx.lineWidth = Math.max(1.2, 1.8 * outScale);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+      // Top-left technical drawing header
+      const fs = Math.max(9, Math.round(12 * outScale));
+      ctx.font = `600 ${fs}px ${mono}`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pal.frameTick;
+      ctx.fillText(`DWG ${figLabel}  //  ${titleLabel}`, x0 + 16 * outScale, y0 + 20 * outScale);
+
+      // Top-right status pill
+      ctx.textAlign = 'right';
+      ctx.fillStyle = isActive ? pal.accent2.top : pal.frameText;
+      ctx.fillText(`[ ${pText} ]`, x1 - 16 * outScale, y0 + 20 * outScale);
+
+      // Bottom-right classic CAD title block box
+      const tbW = 280 * outScale, tbH = 54 * outScale;
+      const bx0 = x1 - tbW, by0 = y1 - tbH;
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(bx0, by0, tbW, tbH);
+      ctx.strokeStyle = pal.frameTick;
+      ctx.lineWidth = Math.max(1.0, 1.5 * outScale);
+      ctx.strokeRect(bx0, by0, tbW, tbH);
+      ctx.beginPath();
+      ctx.moveTo(bx0, by0 + tbH * 0.5); ctx.lineTo(x1, by0 + tbH * 0.5);
+      ctx.moveTo(bx0 + tbW * 0.52, by0 + tbH * 0.5); ctx.lineTo(bx0 + tbW * 0.52, y1);
+      ctx.stroke();
+
+      ctx.font = `600 ${Math.max(8, Math.round(10.5 * outScale))}px ${mono}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pal.frameTick;
+      ctx.fillText(titleLabel.slice(0, 24), bx0 + 10 * outScale, by0 + tbH * 0.27);
+      ctx.font = `500 ${Math.max(8, Math.round(10 * outScale))}px ${mono}`;
+      ctx.fillStyle = pal.frameText;
+      ctx.fillText('ISO 30°  SCALE 1:1', bx0 + 10 * outScale, by0 + tbH * 0.76);
+      ctx.fillText(`${opts.fps}FPS · ${opts.duration.toFixed(1)}S`, bx0 + tbW * 0.52 + 10 * outScale, by0 + tbH * 0.76);
+      ctx.restore();
+      return;
+    }
+
+    if (fStyle === 'terminal') {
+      // Dark OLED Instrument Telemetry Frame with Corner Brackets
+      const pad = Math.round(36 * outScale);
+      const x0 = pad, y0 = pad, x1 = viewW - pad, y1 = viewH - pad;
+      const br = 20 * outScale;
+      const fs = Math.max(9, Math.round(12 * outScale));
+
+      // Subtle dashed perimeter rules top & bottom
+      ctx.strokeStyle = pal.frameLine;
+      ctx.lineWidth = Math.max(0.8, 1.0 * outScale);
+      ctx.beginPath();
+      ctx.moveTo(x0 + br + 8 * outScale, y0); ctx.lineTo(x1 - br - 8 * outScale, y0);
+      ctx.moveTo(x0 + br + 8 * outScale, y1); ctx.lineTo(x1 - br - 8 * outScale, y1);
+      ctx.stroke();
+
+      // Bold corner brackets
+      ctx.strokeStyle = pal.frameTick;
+      ctx.lineWidth = Math.max(1.4, 2.0 * outScale);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + br); ctx.lineTo(x0, y0); ctx.lineTo(x0 + br, y0);
+      ctx.moveTo(x1 - br, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + br);
+      ctx.moveTo(x0, y1 - br); ctx.lineTo(x0, y1); ctx.lineTo(x0 + br, y1);
+      ctx.moveTo(x1 - br, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - br);
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      ctx.font = `600 ${fs}px ${mono}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pal.accent1.top;
+      ctx.fillText('SYS://ISO-30', x0 + 18 * outScale, y0 + 22 * outScale);
+      const sw = ctx.measureText('SYS://ISO-30  ').width;
+      ctx.fillStyle = pal.frameText;
+      ctx.fillText(`${figLabel} · ${titleLabel}`, x0 + 18 * outScale + sw, y0 + 22 * outScale);
+
+      // Glowing status indicator pill top-right
+      ctx.textAlign = 'right';
+      ctx.fillStyle = isActive ? pal.accent2.top : pal.frameTick;
+      ctx.fillText(pText, x1 - 18 * outScale, y0 + 22 * outScale);
+      const pw = ctx.measureText(pText).width;
+      const dx = x1 - 18 * outScale - pw - 12 * outScale;
+      const dy = y0 + 22 * outScale;
+      ctx.beginPath(); ctx.arc(dx, dy, 4.2 * outScale, 0, Math.PI * 2);
+      ctx.fillStyle = dotCol; ctx.fill();
+      if (isActive) {
+        ctx.beginPath(); ctx.arc(dx, dy, 8.0 * outScale, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.accent2.top; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.2 * outScale; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.font = `500 ${Math.max(8.5, fs * 0.9)}px ${mono}`;
+      ctx.fillStyle = pal.frameText;
+      ctx.textAlign = 'left';
+      ctx.fillText('ORTHOGRAPHIC // AXONOMETRIC 30°', x0 + 18 * outScale, y1 - 20 * outScale);
+      ctx.textAlign = 'right';
+      ctx.fillText(`RENDER ${opts.fps}HZ · ${opts.duration.toFixed(1)}S`, x1 - 18 * outScale, y1 - 20 * outScale);
+      ctx.restore();
+      return;
+    }
+
+    if (fStyle === 'riso') {
+      // Bold Double-Line Japanese Risograph Zine Poster Frame
+      const pad = Math.round(36 * outScale);
+      const x0 = pad, y0 = pad, x1 = viewW - pad, y1 = viewH - pad;
+      const fs = Math.max(9, Math.round(12.5 * outScale));
+
+      // Offset subtle accent frame behind keyline (riso print vibe!)
+      ctx.strokeStyle = pal.accent1.top;
+      ctx.lineWidth = Math.max(1.4, 2.2 * outScale);
+      ctx.strokeRect(x0 + 3 * outScale, y0 + 2.5 * outScale, x1 - x0, y1 - y0);
+
+      // Bold primary indigo frame
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = Math.max(1.4, 2.2 * outScale);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+      // Solid top-left zine stamp pill
+      const pillH = 24 * outScale;
+      ctx.font = `700 ${fs}px ${mono}`;
+      const stampText = `${figLabel} · RISO`;
+      const stampW = ctx.measureText(stampText).width + 20 * outScale;
+      ctx.fillStyle = pal.ink;
+      ctx.fillRect(x0 + 14 * outScale, y0 + 14 * outScale, stampW, pillH);
+      ctx.fillStyle = pal.white.top;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(stampText, x0 + 24 * outScale, y0 + 14 * outScale + pillH * 0.52);
+
+      // Title beside stamp
+      ctx.fillStyle = pal.ink;
+      ctx.font = `700 ${fs}px ${mono}`;
+      ctx.fillText(titleLabel, x0 + 26 * outScale + stampW, y0 + 14 * outScale + pillH * 0.52);
+
+      // Top-right colored phase stamp
+      const pW = ctx.measureText(pText).width + 18 * outScale;
+      ctx.fillStyle = isActive ? pal.accent2.top : pal.accent1.top;
+      ctx.fillRect(x1 - 14 * outScale - pW, y0 + 14 * outScale, pW, pillH);
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = Math.max(1.0, 1.5 * outScale);
+      ctx.strokeRect(x1 - 14 * outScale - pW, y0 + 14 * outScale, pW, pillH);
+      ctx.fillStyle = isActive ? pal.white.top : pal.ink;
+      ctx.textAlign = 'center';
+      ctx.fillText(pText, x1 - 14 * outScale - pW * 0.5, y0 + 14 * outScale + pillH * 0.52);
+
+      // Bottom footer
+      ctx.fillStyle = pal.frameText;
+      ctx.font = `600 ${Math.max(8.5, fs * 0.92)}px ${mono}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('2-PASS RISOGRAPH  ·  ISO 30°', x0 + 16 * outScale, y1 - 18 * outScale);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${opts.fps} FPS  ·  ${opts.duration.toFixed(1)}S LOOP`, x1 - 16 * outScale, y1 - 18 * outScale);
+      ctx.restore();
+      return;
+    }
+
+    if (fStyle === 'mac') {
+      // Classic 1984 Macintosh / Playdate 1-Bit Window Chrome
+      const pad = Math.round(36 * outScale);
+      const x0 = pad, y0 = pad, x1 = viewW - pad, y1 = viewH - pad;
+      const barH = Math.round(34 * outScale);
+      const footH = Math.round(26 * outScale);
+      const fs = Math.max(9.5, Math.round(13 * outScale));
+
+      // Crisp 2.2px outer window frame
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = Math.max(1.5, 2.2 * outScale);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+      // Title bar divider & bottom status bar divider
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + barH); ctx.lineTo(x1, y0 + barH);
+      ctx.moveTo(x0, y1 - footH); ctx.lineTo(x1, y1 - footH);
+      ctx.stroke();
+
+      // Classic 6-line horizontal Mac pinstripe bars across title bar
+      ctx.lineWidth = Math.max(1.0, 1.4 * outScale);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ly = y0 + 7 * outScale + i * 4.0 * outScale;
+        ctx.moveTo(x0 + 8 * outScale, ly);
+        ctx.lineTo(x1 - 8 * outScale, ly);
+      }
+      ctx.stroke();
+
+      // Classic top-left close box cutout
+      const cb = 16 * outScale;
+      const cbx = x0 + 16 * outScale, cby = y0 + (barH - cb) * 0.5;
+      ctx.fillStyle = pal.windowBg || '#F8F6EE';
+      ctx.fillRect(cbx - 3 * outScale, cby - 2 * outScale, cb + 6 * outScale, cb + 4 * outScale);
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = Math.max(1.2, 1.8 * outScale);
+      ctx.strokeRect(cbx, cby, cb, cb);
+
+      // Centered title cutout over pinstripes
+      const winTitle = ` ${figLabel} — ${titleLabel} `;
+      ctx.font = `700 ${fs}px ${mono}`;
+      const tw = ctx.measureText(winTitle).width + 16 * outScale;
+      ctx.fillStyle = pal.windowBg || '#F8F6EE';
+      ctx.fillRect((x0 + x1 - tw) * 0.5, y0 + 4 * outScale, tw, barH - 8 * outScale);
+      ctx.fillStyle = pal.ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(winTitle, (x0 + x1) * 0.5, y0 + barH * 0.52);
+
+      // Bottom status bar text & active pill
+      ctx.font = `600 ${Math.max(8.5, Math.round(11 * outScale))}px ${mono}`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText(`STATUS: ${pText}`, x0 + 14 * outScale, y1 - footH * 0.48);
+
+      // Tiny active indicator square in status bar
+      const sq = 8 * outScale;
+      const sx = x0 + 14 * outScale + ctx.measureText(`STATUS: ${pText}  `).width;
+      ctx.fillStyle = isActive ? pal.accent2.top : pal.accent1.top;
+      ctx.fillRect(sx, y1 - footH * 0.5 - sq * 0.5, sq, sq);
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = Math.max(0.9, 1.3 * outScale);
+      ctx.strokeRect(sx, y1 - footH * 0.5 - sq * 0.5, sq, sq);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = pal.ink;
+      ctx.fillText(`ISO 30°  |  ${opts.fps} FPS · ${opts.duration.toFixed(1)}S`, x1 - 14 * outScale, y1 - footH * 0.48);
+      ctx.restore();
+      return;
+    }
+
+    // Default 'monograph': Quiet Swiss Industrial Monograph Print Frame
+    const pad = Math.round(40 * outScale);
+    const x0 = pad, y0 = pad, x1 = viewW - pad, y1 = viewH - pad;
+    const tick = 12 * outScale;
+    const fontSize = Math.max(9, Math.round(12.5 * outScale));
+
+    ctx.strokeStyle = pal.frameLine || 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = Math.max(0.8, 1.1 * outScale);
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+    ctx.strokeStyle = pal.frameTick || 'rgba(0,0,0,0.48)';
+    ctx.lineWidth = Math.max(1.1, 1.8 * outScale);
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + tick); ctx.lineTo(x0, y0); ctx.lineTo(x0 + tick, y0);
+    ctx.moveTo(x1 - tick, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + tick);
+    ctx.moveTo(x0, y1 - tick); ctx.lineTo(x0, y1); ctx.lineTo(x0 + tick, y1);
+    ctx.moveTo(x1 - tick, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, y1 - tick);
+    ctx.stroke();
+
+    const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5, mt = 5 * outScale;
+    ctx.lineWidth = Math.max(0.8, 1.1 * outScale);
+    ctx.beginPath();
+    ctx.moveTo(mx, y0); ctx.lineTo(mx, y0 + mt);
+    ctx.moveTo(mx, y1); ctx.lineTo(mx, y1 - mt);
+    ctx.moveTo(x0, my); ctx.lineTo(x0 + mt, my);
+    ctx.moveTo(x1, my); ctx.lineTo(x1 - mt, my);
+    ctx.stroke();
+
+    const txPad = 18 * outScale;
+    const topY = y0 + 22 * outScale;
+    const botY = y1 - 20 * outScale;
+    ctx.font = `600 ${fontSize}px ${mono}`;
+    ctx.textBaseline = 'middle';
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.frameTick;
+    ctx.fillText(figLabel, x0 + txPad, topY);
+    const figW = ctx.measureText(figLabel + '  ').width;
+    ctx.fillStyle = pal.frameText;
+    ctx.font = `500 ${fontSize}px ${mono}`;
+    ctx.fillText(`/  ${titleLabel}`, x0 + txPad + figW, topY);
+
     ctx.textAlign = 'right';
     ctx.font = `600 ${fontSize}px ${mono}`;
     ctx.fillStyle = pal.frameText;
@@ -1871,20 +2499,16 @@
     const pW = ctx.measureText(pText).width;
     const dotR = Math.max(2.6, 3.8 * outScale);
     const dotX = x1 - txPad - pW - 11 * outScale;
-    const isActive = state.alive > 0.15;
-    const isMoving = state.phase === 'Assembling' || state.phase === 'Exploding';
     ctx.beginPath();
     ctx.arc(dotX, topY - 0.5 * outScale, dotR, 0, Math.PI * 2);
-    ctx.fillStyle = isActive ? pal.accent2.top : isMoving ? pal.accent1.right : pal.frameTick;
+    ctx.fillStyle = dotCol;
     ctx.fill();
 
-    // Bottom-left: projection spec
     ctx.textAlign = 'left';
     ctx.font = `500 ${Math.max(8.5, fontSize * 0.92)}px ${mono}`;
     ctx.fillStyle = pal.frameText;
     ctx.fillText(opts.specLeft || 'ISO 30°  ·  ORTHOGRAPHIC', x0 + txPad, botY);
 
-    // Bottom-right: quiet spec (no jumping millisecond clock so the loop seam is invisible!)
     ctx.textAlign = 'right';
     ctx.fillText(opts.specRight || `${opts.fps} FPS  ·  ${opts.duration.toFixed(1)}S LOOP`, x1 - txPad, botY);
 
@@ -1895,32 +2519,54 @@
   function mount(config) {
     const params = new URLSearchParams(global.location.search);
     const renderMode = params.get('render') === '1';
-    const initialPalette = params.get('palette') || config.palette || DEFAULT_PALETTE;
+    const initialStyle = params.get('style') || config.style || DEFAULT_STYLE;
+    let styleKey = STYLES[initialStyle] ? initialStyle : DEFAULT_STYLE;
+    const stPreset = STYLES[styleKey];
+
     const duration = parseFloat(params.get('duration')) || config.duration || 7.0;
     const fps = parseInt(params.get('fps'), 10) || config.fps || 60;
-    const strokePx = config.strokePx ?? 2.15;
     const hatchStepPx = config.hatchStepPx ?? 9.6;
-    const dotStepPx = config.dotStepPx ?? 8.4;
     const title = config.title || 'Exploded View';
     const fig = config.fig || 'FIG. 01';
 
-    let paletteKey = PALETTES[initialPalette] ? initialPalette : DEFAULT_PALETTE;
-    let shadowStyle = params.get('shadow') || config.shadowStyle || 'dots'; // dots | crosshatch | solid
-    let slabStyle = params.get('slab') || config.slabStyle || 'crosshair';   // crosshair | grid | plain
-    let showGuides = params.has('guides') ? params.get('guides') !== '0' : (config.showGuides !== false);
-    let showFrame = params.has('frame') ? params.get('frame') !== '0' : (config.frame !== false);
+    let paletteKey = params.get('palette') || config.palette || stPreset.palette || DEFAULT_PALETTE;
+    if (!PALETTES[paletteKey]) paletteKey = DEFAULT_PALETTE;
+    let shadowStyle = params.get('shadow') || config.shadowStyle || stPreset.shadowStyle;
+    let slabStyle = params.get('slab') || config.slabStyle || stPreset.slabStyle;
+    let frameStyle = params.get('frameStyle') || config.frameStyle || stPreset.frameStyle;
+    let backdropStyle = params.get('backdrop') || config.backdropStyle || stPreset.backdropStyle;
+    let strokePx = config.strokePx ?? stPreset.strokePx;
+    let dotStepPx = config.dotStepPx ?? stPreset.dotStepPx;
+    let risoOffset = config.risoOffset ?? stPreset.risoOffset;
+    let showGuides = params.has('guides') ? params.get('guides') !== '0' : (config.showGuides ?? stPreset.showGuides);
+    let showFrame = params.has('frame') ? params.get('frame') !== '0' : (config.frame ?? stPreset.frame);
+
+    function applyStylePreset(key) {
+      if (!STYLES[key]) return;
+      styleKey = key;
+      const p = STYLES[key];
+      paletteKey = p.palette;
+      shadowStyle = p.shadowStyle;
+      slabStyle = p.slabStyle;
+      frameStyle = p.frameStyle;
+      backdropStyle = p.backdropStyle;
+      strokePx = p.strokePx;
+      dotStepPx = p.dotStepPx;
+      risoOffset = p.risoOffset;
+      showGuides = p.showGuides;
+      showFrame = p.frame;
+    }
 
     const customPalette = config.customPalette || null;
     const getPal = () => customPalette || PALETTES[paletteKey] || PALETTES[DEFAULT_PALETTE];
 
     const tl = createTimeline(Object.assign({}, config.timeline, { duration }));
 
-    // Framing rectangles in 1080x1080 reference space (airy margin inside the editorial drafting frame)
-    const assembledRect = Object.assign({ maxW: 650, maxH: 650, cx: 540, cy: 544 }, config.assembledRect);
-    const explodedRect = Object.assign({ maxW: 760, maxH: 740, cx: 540, cy: 526 }, config.explodedRect);
+    // Framing rectangles in 1080x1080 reference space (airy margin inside every frame chrome)
+    const assembledRect = Object.assign({ maxW: 645, maxH: 645, cx: 540, cy: 546 }, config.assembledRect);
+    const explodedRect = Object.assign({ maxW: 750, maxH: 730, cx: 540, cy: 528 }, config.explodedRect);
     const maxPunchRatio = config.maxPunchRatio ?? 1.11;
 
-    // Build & calibrate reference assembled + exploded bounds once
     function buildAt(t) {
       const state = tl.evaluate(t);
       const scene = new IsoScene(getPal(), strokePx, { shadowStyle, slabStyle, showGuides });
@@ -1939,7 +2585,6 @@
     const assembledCam = fitRect(assembledBounds, assembledRect);
     const assembledScale = assembledCam.scale;
 
-    // Setup DOM
     document.documentElement.style.height = '100%';
     document.body.style.margin = '0';
     document.body.style.height = '100%';
@@ -2012,7 +2657,11 @@
       const worldTy = outOffY + refCam.ty * outScale;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawDraftingBackdrop(ctx, viewW, viewH, outScale, pal, { paperDots: showFrame && config.paperDots !== false });
+      drawDraftingBackdrop(ctx, viewW, viewH, outScale, pal, {
+        backdropStyle,
+        showFrame,
+        paperDots: showFrame && config.paperDots !== false,
+      });
 
       ctx.save();
       ctx.translate(worldTx, worldTy);
@@ -2020,16 +2669,18 @@
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
-      // Dual-weight calibrated world-space strokes anchored to assembledScale
       const px = 1 / assembledScale;
       const units = {
         px,
         ink: strokePx * px,
-        detail: Math.max(0.85, strokePx * 0.48) * px,
-        grid: Math.max(0.85, strokePx * 0.50) * px,
+        detail: Math.max(0.80, strokePx * 0.48) * px,
+        grid: Math.max(0.80, strokePx * 0.50) * px,
         hatch: Math.max(0.80, strokePx * 0.46) * px,
         hatchStep: (hatchStepPx * 0.5) / (assembledScale * COS30),
         dotStep: dotStepPx / assembledScale,
+        dotR: styleKey === 'risograph' ? 1.65 : 1.35,
+        risoX: (risoOffset[0] || 0) * px,
+        risoY: (risoOffset[1] || 0) * px,
         assembledScale,
         pal,
       };
@@ -2040,29 +2691,33 @@
 
       if (showFrame) {
         drawEditorialFrame(ctx, viewW, viewH, outScale, pal, state, {
-          fig, title, fps, duration, specLeft: config.specLeft, specRight: config.specRight,
+          frameStyle, fig, title, fps, duration, specLeft: config.specLeft, specRight: config.specRight,
         });
       }
 
       return state;
     }
 
-    // Expose deterministic render API
     global.__ISO_RENDER__ = {
       ready: true,
       setTime(t) { return renderFrame(t); },
       setPalette(key) { if (PALETTES[key]) paletteKey = key; },
+      setStylePreset(key) { applyStylePreset(key); },
       setStyle(opts = {}) {
+        if (opts.preset) applyStylePreset(opts.preset);
         if (opts.shadow) shadowStyle = opts.shadow;
         if (opts.slab) slabStyle = opts.slab;
+        if (opts.frameStyle) frameStyle = opts.frameStyle;
+        if (opts.backdrop) backdropStyle = opts.backdrop;
         if (opts.guides != null) showGuides = !!opts.guides;
         if (opts.frame != null) showFrame = !!opts.frame;
       },
       getMeta() {
         return {
           title, fig, duration, fps, width: viewW, height: viewH, supersample: dpr,
+          style: styleKey, styles: Object.keys(STYLES),
           palette: paletteKey, palettes: Object.keys(PALETTES),
-          shadowStyle, slabStyle, showGuides, showFrame,
+          shadowStyle, slabStyle, frameStyle, backdropStyle, showGuides, showFrame,
           refExpBounds: refExp0, assembledBounds,
         };
       },
@@ -2073,7 +2728,7 @@
       return;
     }
 
-    // ---------- Original Drafting-Bar Interactive Preview HUD ----------
+    // ---------- Multi-Style Interactive Preview HUD ----------
     const hud = document.createElement('div');
     Object.assign(hud.style, {
       position: 'fixed',
@@ -2082,11 +2737,11 @@
       transform: 'translateX(-50%)',
       display: 'flex',
       alignItems: 'center',
-      gap: '8px',
-      padding: '7px 12px',
+      gap: '7px',
+      padding: '7px 11px',
       borderRadius: '8px',
       backdropFilter: 'blur(12px)',
-      boxShadow: '0 8px 28px rgba(20, 26, 38, 0.09)',
+      boxShadow: '0 8px 28px rgba(0, 0, 0, 0.14)',
       fontSize: '11px',
       letterSpacing: '0.03em',
       zIndex: '10',
@@ -2099,10 +2754,10 @@
       const el = document.createElement(tag);
       Object.assign(el.style, {
         borderRadius: '5px',
-        padding: '4px 9px',
+        padding: '4px 8px',
         fontSize: '11px',
         fontFamily: 'inherit',
-        letterSpacing: '0.04em',
+        letterSpacing: '0.03em',
         cursor: 'pointer',
         fontWeight: '600',
         textTransform: 'uppercase',
@@ -2111,7 +2766,7 @@
     };
 
     const btnPlay = mkCtrl('button');
-    btnPlay.style.minWidth = '64px';
+    btnPlay.style.minWidth = '60px';
 
     const slider = document.createElement('input');
     slider.type = 'range';
@@ -2119,15 +2774,25 @@
     slider.max = String(duration);
     slider.step = String(1 / fps);
     slider.value = '0';
-    slider.style.width = '160px';
+    slider.style.width = '135px';
     slider.style.cursor = 'pointer';
 
     const readout = document.createElement('span');
     readout.style.fontVariantNumeric = 'tabular-nums';
-    readout.style.minWidth = '110px';
-    readout.style.fontSize = '11px';
+    readout.style.minWidth = '102px';
+    readout.style.fontSize = '10.5px';
+
+    const selStyle = mkCtrl('select');
+    selStyle.title = 'Visual Style Preset';
+    for (const [k, v] of Object.entries(STYLES)) {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = v.name;
+      if (k === styleKey) o.selected = true;
+      selStyle.appendChild(o);
+    }
 
     const selPal = mkCtrl('select');
+    selPal.title = 'Color Palette';
     for (const [k, v] of Object.entries(PALETTES)) {
       const o = document.createElement('option');
       o.value = k; o.textContent = v.name;
@@ -2136,7 +2801,8 @@
     }
 
     const selShadow = mkCtrl('select');
-    for (const [k, label] of [['dots', 'Halftone'], ['crosshatch', 'Crosshatch'], ['solid', 'Solid']]) {
+    selShadow.title = 'Shadow Texture';
+    for (const [k, label] of [['dots', 'Halftone'], ['crosshatch', 'Crosshatch'], ['dither', '1-Bit'], ['solid', 'Solid']]) {
       const o = document.createElement('option');
       o.value = k; o.textContent = label;
       if (k === shadowStyle) o.selected = true;
@@ -2150,7 +2816,7 @@
     btnPng.textContent = 'PNG';
     btnPng.title = 'Save current frame as PNG';
 
-    hud.append(btnPlay, slider, readout, selPal, selShadow, btnFrame, btnPng);
+    hud.append(btnPlay, slider, readout, selStyle, selPal, selShadow, btnFrame, btnPng);
     document.body.appendChild(hud);
 
     let playing = true;
@@ -2159,28 +2825,32 @@
 
     function themeHud() {
       const pal = getPal();
-      hud.style.background = `${pal.white.top}E8`;
+      const isDark = !!pal.dark;
+      hud.style.background = isDark ? `${pal.slab.top}EB` : `${pal.white.top}EB`;
       hud.style.border = `1.5px solid ${pal.frameTick}`;
       hud.style.color = pal.ink;
       slider.style.accentColor = pal.accent2.top;
       readout.style.color = pal.frameText;
-      for (const el of [selPal, selShadow, btnPng]) {
+      for (const el of [selStyle, selPal, selShadow, btnPng]) {
         el.style.border = `1px solid ${pal.frameLine}`;
         el.style.background = pal.bg;
         el.style.color = pal.ink;
       }
       btnPlay.style.border = `1px solid ${pal.ink}`;
       btnPlay.style.background = playing ? pal.ink : pal.accent2.top;
-      btnPlay.style.color = pal.white.top;
+      btnPlay.style.color = isDark ? pal.deep.top : pal.white.top;
       btnFrame.style.border = `1px solid ${showFrame ? pal.ink : pal.frameLine}`;
       btnFrame.style.background = showFrame ? pal.accent1.top : pal.bg;
-      btnFrame.style.color = pal.ink;
+      btnFrame.style.color = isDark && showFrame ? '#FFFFFF' : pal.ink;
     }
 
     function syncUI(state) {
       slider.value = state.t.toFixed(3);
       readout.textContent = `${state.t.toFixed(2)}s · ${state.phase.toUpperCase()}`;
       btnPlay.textContent = playing ? 'Pause' : 'Play';
+      selStyle.value = styleKey;
+      selPal.value = paletteKey;
+      selShadow.value = shadowStyle;
       themeHud();
     }
 
@@ -2194,6 +2864,10 @@
       curT = parseFloat(slider.value);
       syncUI(renderFrame(curT));
     });
+    selStyle.addEventListener('change', () => {
+      applyStylePreset(selStyle.value);
+      syncUI(renderFrame(curT));
+    });
     selPal.addEventListener('change', () => {
       paletteKey = selPal.value;
       syncUI(renderFrame(curT));
@@ -2204,11 +2878,12 @@
     });
     btnFrame.addEventListener('click', () => {
       showFrame = !showFrame;
+      if (showFrame && frameStyle === 'none') frameStyle = 'monograph';
       syncUI(renderFrame(curT));
     });
     btnPng.addEventListener('click', () => {
       const a = document.createElement('a');
-      a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${curT.toFixed(2)}s.png`;
+      a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${styleKey}-${curT.toFixed(2)}s.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     });
@@ -2298,7 +2973,7 @@
   };
 
   global.IsoMotion = {
-    COS30, SIN30, PALETTES,
+    COS30, SIN30, PALETTES, STYLES,
     iso, clamp, lerp, invLerp, smoothstep,
     easeInQuad, easeOutQuad, easeInOutQuad,
     easeInCubic, easeOutCubic, easeInOutCubic,

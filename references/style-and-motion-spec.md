@@ -32,7 +32,18 @@ iso(x, y, z) = [(x - y) * COS30, (x + y) * SIN30 - z]
 
 **Strict rule:** zero gradients, zero blurry drop shadows, zero glossy 3D highlights, zero 3+ competing accent hues. Every object uses **warm/cool neutrals + tinted dark ink + at most 2 curated accents**. Always reference semantic palette tokens (`accent1`, `accent2`, `charcoal`, `white`, `light`, `mid`, `dark`, `deep`) so every scene switches cleanly across all 5 palettes.
 
-### Built-in Original Palettes
+### 6 Complete Visual Style Presets (`--style`)
+
+| Style | Frame Chrome | Backdrop | Shadow | Plinth | Ink & Special |
+|---|---|---|---|---|---|
+| `monograph` *(default)* | Hairline L-tick `FIG. XX` + status dot | Warm cream + `36 px` micro dots | `dots` (halftone) | `crosshair` | `2.15 px` deep slate (`sage-vermilion`) |
+| `blueprint` | Double-border CAD + bottom-right title block | Prussian blue + 18/72 px mm grid | `crosshatch` | `grid` | `1.9 px` white-cyan technical ink (`blueprint-cyan`) |
+| `cyber-terminal` | Corner brackets `[ ]` + glowing LED telemetry | Obsidian + soft radial glow + `+` grid | `dots` (emerald) | `crosshair` | `1.85 px` titanium silver (`obsidian-lime`) |
+| `risograph` | Double-line zine frame + solid corner stamps | Warm cream + deterministic paper grain | `dots` (coarse cobalt) | `grid` | `2.35 px` indigo + **`(+2.4, +1.8)px` 2-pass color offset** (`riso-coral`) |
+| `clay-minimal` | None (`frame: false`) | Clean warm alabaster gallery | `solid` (soft taupe) | `plain` | `1.15 px` soft tonal hairlines (`clay-nordic`) |
+| `retro-mac` | 1984 pinstripe window bar + close box + hard shadow | 1-bit stippled desktop border | `dither` (1-bit checker) | `grid` | `2.3 px` pure black ink (`playdate-ink`) |
+
+### 10 Built-in Original Palettes (`--palette`)
 
 | Palette ID | Backdrop (`bg`) | Tinted Ink | `accent1` (broad hero plane) | `accent2` (tactile focal punch) |
 |---|---|---|---|---|
@@ -41,6 +52,11 @@ iso(x, y, z) = [(x - y) * COS30, (x + y) * SIN30 - z]
 | `sky-terracotta` | `#F2F3F5` | `#1A2330` | `#8FB9F2` / `#5987C7` (Nordic Sky) | `#DF6B47` / `#A84325` (Warm Terracotta) |
 | `oat-lavender` | `#F4EFEA` | `#231D29` | `#C2B1E8` / `#8E78BD` (Dusty Lavender) | `#E59F2C` / `#AD7010` (Warm Ochre) |
 | `blueprint-ink` | `#F3F5F8` | `#1A3870` | `#C9DCFA` / `#8EAEE0` (Cyanotype Wash) | `#1F4B99` / `#112C5E` (Deep Drafting Ink) |
+| `blueprint-cyan` *(dark)* | `#0E325E` | `#EDF6FF` | `#2E8BC0` / `#1B5B85` (Drafting Cyan) | `#E8A838` / `#A87118` (Technical Amber) |
+| `obsidian-lime` *(dark)* | `#11141B` | `#E4ECF7` | `#28B87E` / `#167B52` (Cyber Emerald) | `#FF5E36` / `#BD3717` (Laser Orange) |
+| `riso-coral` | `#FBF3E2` | `#1B2852` | `#69C9BC` / `#3A998C` (Riso Mint-Teal) | `#FF5B52` / `#C4322B` (Fluo Coral) |
+| `clay-nordic` | `#F5F2EC` | `#746C63` | `#A3BDD4` / `#7290AC` (Glacier Ceramic) | `#E39370` / `#B36646` (Soft Clay) |
+| `playdate-ink` | `#E8E5DA` | `#111111` | `#FFC933` / `#C9960E` (Playdate Yellow) | `#FF5429` / `#BD2E0C` (Retro Vermilion) |
 
 ## 4. Graphic Language: Ink, Plinth, Shadows & Drafting Frame
 
